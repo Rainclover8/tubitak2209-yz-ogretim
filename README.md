@@ -43,7 +43,7 @@ Hendek MYO öğrencilerinin **dijital ve yapay zekâ okuryazarlığını** geli�
 OpenAI uyumlu herhangi bir sağlayıcı çalışır. Örnek (Groq — hızlı, ücretsiz katmanı var, API verisini eğitimde kullanmadığını belirtir):
 
 1. https://console.groq.com → API Keys → **Create API Key**
-2. `AI_API_KEY`, `AI_BASE_URL=https://api.groq.com/openai/v1`, `AI_MODEL=llama-3.3-70b-versatile`
+2. `AI_API_KEY`, `AI_BASE_URL=https://api.groq.com/openai/v1`, `AI_MODEL=openai/gpt-oss-120b`
 
 > Diğer seçenekler `.env.example` içinde. **Google Gemini'nin ücretsiz katmanında** gönderilen veriler ürün geliştirme için kullanılabilir — öğrenci verisi için ücretli katman veya başka sağlayıcı tercih edin. Sağlayıcıyı değiştirirseniz KVKK metnini ona göre güncelleyin.
 
