@@ -15,13 +15,12 @@ type Breakdown = Record<string, { correct: number; total: number }>;
 
 export default async function PosttestPage() {
   const user = await requireUser("student");
-  const pre = getPretest(user.id);
+  const [pre, post] = await Promise.all([getPretest(user.id), getPosttest(user.id)]);
   if (!pre) redirect("/pretest");
-  const post = getPosttest(user.id);
 
   if (post) {
-    const preTopics = (JSON.parse(pre.answers_json).byTopic ?? {}) as Breakdown;
-    const postTopics = (JSON.parse(post.answers_json).byTopic ?? {}) as Breakdown;
+    const preTopics: Breakdown = pre.answers_json.byTopic ?? {};
+    const postTopics: Breakdown = post.answers_json.byTopic ?? {};
     const comparison: Comparison = {
       pretestScore: pre.score,
       posttestScore: post.score,
@@ -42,7 +41,7 @@ export default async function PosttestPage() {
     );
   }
 
-  if (!allModulesCompleted(user.id)) {
+  if (!(await allModulesCompleted(user.id))) {
     return (
       <PageShell user={user}>
         <Card className="mx-auto max-w-lg text-center">

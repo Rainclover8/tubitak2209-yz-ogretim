@@ -1,0 +1,17 @@
+<!--
+  Supabase → Authentication → Emails → "Confirm signup" şablonu
+  Konu (Subject): Hendek MYO — E-posta adresini doğrula
+  Bu bağlantı biçimi (token_hash) e-posta farklı cihazda açılsa bile çalışır.
+-->
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;color:#1e293b">
+  <h2 style="color:#1e40af">Hendek MYO — YZ Destekli Öğretim Sistemi</h2>
+  <p>Merhaba,</p>
+  <p>Kaydını tamamlamak için aşağıdaki düğmeye tıklayarak e-posta adresini doğrula:</p>
+  <p style="margin:28px 0">
+    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard"
+       style="background:#1e40af;color:#ffffff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:bold">
+      E-postamı doğrula
+    </a>
+  </p>
+  <p style="font-size:13px;color:#64748b">Bu kaydı sen yapmadıysan bu e-postayı yok sayabilirsin. Bağlantı kısa bir süre sonra geçersiz olur.</p>
+</div>

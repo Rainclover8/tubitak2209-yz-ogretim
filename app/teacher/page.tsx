@@ -3,7 +3,7 @@ import { BarChart3, ChevronRight, Download, TrendingUp, Users } from "lucide-rea
 import { PageShell } from "@/components/app-header";
 import { LevelBadge } from "@/components/level-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/misc";
+import { Alert, Progress } from "@/components/ui/misc";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { getStudentStats, getSummary } from "@/lib/stats";
@@ -12,14 +12,15 @@ export const dynamic = "force-dynamic";
 
 const fmt = (n: number | null, digits = 1) => (n == null ? "—" : n.toLocaleString("tr-TR", { maximumFractionDigits: digits }));
 
-export default async function TeacherPage() {
+export default async function TeacherPage({ searchParams }: { searchParams: { sifre?: string } }) {
   const user = await requireUser("teacher");
-  const stats = getStudentStats();
+  const stats = await getStudentStats();
   const s = getSummary(stats);
 
   return (
     <PageShell user={user}>
       <div className="space-y-6">
+        {searchParams.sifre === "guncellendi" && <Alert variant="success">Şifren güncellendi.</Alert>}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">Öğretmen Paneli</h1>
@@ -124,7 +125,11 @@ export default async function TeacherPage() {
                 </Link>
               ))}
             </div>
-            {stats.length === 0 && <p className="px-6 py-8 text-center text-slate-500">Henüz öğrenci yok.</p>}
+            {stats.length === 0 && (
+              <p className="px-6 py-8 text-center text-slate-500">
+                Henüz kayıtlı öğrenci yok. Öğrenciler <strong>/signup</strong> sayfasından okul e-postalarıyla kayıt olabilir.
+              </p>
+            )}
           </CardContent>
         </Card>
         <p className="text-xs text-slate-500">

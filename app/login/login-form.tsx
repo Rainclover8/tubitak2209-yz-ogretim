@@ -1,74 +1,50 @@
 "use client";
 
-import { useState } from "react";
-import { signIn } from "next-auth/react";
-import { Loader2, LogIn } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, Input, Label } from "@/components/ui/misc";
+import { useFormState } from "react-dom";
+import { LogIn, MailCheck } from "lucide-react";
+import { signIn, resendConfirmation, type FormState } from "@/app/auth/actions";
+import { FormMessage, SubmitButton } from "@/components/form-bits";
+import { Input, Label } from "@/components/ui/misc";
 
 export function LoginForm() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
-    const res = await signIn("credentials", { email, password, redirect: false });
-    if (!res || res.error) {
-      setLoading(false);
-      setError("E-posta veya şifre hatalı. Lütfen tekrar deneyin. Hesabınız yoksa ders öğretim elemanına başvurun.");
-      return;
-    }
-    // Rol bazlı yönlendirmeyi ana sayfa yapar (öğrenci → /dashboard, öğretmen → /teacher)
-    window.location.href = "/";
-  }
+  const [state, action] = useFormState<FormState, FormData>(signIn, null);
+  const [resendState, resendAction] = useFormState<FormState, FormData>(resendConfirmation, null);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-2xl">Giriş Yap</CardTitle>
-        <CardDescription>Kullanıcı adınız (e-posta) ve şifreniz ile giriş yapın.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={onSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="email">Kullanıcı adı / E-posta</Label>
-            <Input
-              id="email"
-              type="text"
-              autoComplete="username"
-              inputMode="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="ornek@hendekmyo.edu.tr"
-              required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="password">Şifre</Label>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-          {error && <Alert variant="error">{error}</Alert>}
-          <Button type="submit" size="lg" className="w-full" disabled={loading}>
-            {loading ? <Loader2 className="animate-spin" /> : <LogIn />}
-            {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
-          </Button>
-          <p className="text-center text-xs text-slate-500">
-            Hesaplar ders öğretim elemanı tarafından oluşturulur. Giriş bilgileriniz yoksa öğretmeninize başvurun.
-          </p>
+    <div className="space-y-4">
+      <form action={action} className="space-y-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="email">E-posta</Label>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            defaultValue={state?.email}
+            placeholder="ogrencino@subu.edu.tr"
+            required
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="password">Şifre</Label>
+          <Input id="password" name="password" type="password" autoComplete="current-password" required />
+        </div>
+        <FormMessage state={state} />
+        <SubmitButton pendingText="Giriş yapılıyor...">
+          <LogIn /> Giriş Yap
+        </SubmitButton>
+      </form>
+
+      {state?.needsConfirmation && state.email && (
+        <form action={resendAction} className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
+          <input type="hidden" name="email" value={state.email} />
+          <p className="text-sm text-amber-900">Doğrulama e-postası gelmedi mi?</p>
+          <SubmitButton variant="outline" size="sm" pendingText="Gönderiliyor...">
+            <MailCheck /> Doğrulama e-postasını yeniden gönder
+          </SubmitButton>
+          <FormMessage state={resendState} />
         </form>
-      </CardContent>
-    </Card>
+      )}
+    </div>
   );
 }

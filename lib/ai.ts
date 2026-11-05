@@ -1,69 +1,114 @@
-// Lokal Ollama istemcisi. Öğrenci verisi yalnızca bu bilgisayardaki Ollama'ya gönderilir.
-// KVKK güvencesi: OLLAMA_URL yerel bir adres değilse istek hiç yapılmaz.
+// Yapay zekâ istemcisi — iki sağlayıcı desteklenir:
+//
+// 1) "openai": OpenAI uyumlu herhangi bir bulut API'si (Groq, OpenAI, Google Gemini, OpenRouter...).
+//    Vercel'de yayında bunu kullanın. Gerekli: AI_API_KEY, AI_BASE_URL, AI_MODEL.
+// 2) "ollama": Bilgisayarınızdaki yerel Ollama (yalnızca yerel geliştirme). Veri bilgisayardan çıkmaz;
+//    güvenlik için OLLAMA_URL yalnızca localhost olabilir.
+//
+// AI_PROVIDER belirtilmezse: AI_API_KEY varsa "openai", yoksa "ollama".
 
-const OLLAMA_URL = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
-const PREFERRED_MODELS = ["llama3", "mistral"];
+type Provider = "openai" | "ollama";
 
-export class OllamaUnavailableError extends Error {
-  constructor(message = "Yapay zekâ motoruna (Ollama) şu anda ulaşılamıyor.") {
+function provider(): Provider {
+  const p = process.env.AI_PROVIDER?.toLowerCase();
+  if (p === "openai" || p === "ollama") return p;
+  return process.env.AI_API_KEY ? "openai" : "ollama";
+}
+
+export function aiProviderLabel() {
+  return provider() === "openai" ? `openai-compatible:${process.env.AI_MODEL ?? "?"}` : "ollama";
+}
+
+export class AIUnavailableError extends Error {
+  constructor(message = "Yapay zekâ hizmetine şu anda ulaşılamıyor.") {
     super(message);
-    this.name = "OllamaUnavailableError";
+    this.name = "AIUnavailableError";
   }
 }
 
+async function request(url: string, init: RequestInit, timeoutMs: number) {
+  try {
+    const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs), cache: "no-store" });
+    if (res.status === 429) throw new AIUnavailableError("Yapay zekâ hizmeti şu an yoğun (istek sınırı aşıldı).");
+    if (res.status === 401 || res.status === 403) {
+      console.error("[ai] API anahtarı geçersiz veya yetkisiz:", res.status);
+      throw new AIUnavailableError("Yapay zekâ hizmeti yapılandırması hatalı. Lütfen öğretmenine haber ver.");
+    }
+    if (!res.ok) {
+      console.error("[ai] HTTP", res.status, (await res.text().catch(() => "")).slice(0, 300));
+      throw new AIUnavailableError(`Yapay zekâ hizmeti hata döndürdü (HTTP ${res.status}).`);
+    }
+    return res;
+  } catch (err) {
+    if (err instanceof AIUnavailableError) throw err;
+    if (err instanceof Error && err.name === "TimeoutError") {
+      throw new AIUnavailableError("Yapay zekâ yanıtı zaman aşımına uğradı. Lütfen tekrar deneyin.");
+    }
+    throw new AIUnavailableError();
+  }
+}
+
+// --- OpenAI uyumlu bulut API ------------------------------------------------
+async function chatOpenAI(system: string, user: string, timeoutMs: number) {
+  const key = process.env.AI_API_KEY;
+  const base = (process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
+  const model = process.env.AI_MODEL;
+  if (!key || !model) throw new AIUnavailableError("Yapay zekâ hizmeti yapılandırılmamış (AI_API_KEY / AI_MODEL eksik).");
+
+  const res = await request(
+    `${base}/chat/completions`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model,
+        temperature: 0.3,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+      }),
+    },
+    timeoutMs
+  );
+  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  return { model, content: data.choices?.[0]?.message?.content?.trim() ?? "" };
+}
+
+// --- Yerel Ollama ------------------------------------------------------------
+const OLLAMA_URL = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
+const PREFERRED_MODELS = ["llama3", "mistral"];
+let cachedModel: { name: string; at: number } | null = null;
+
 function assertLocalUrl() {
   const host = new URL(OLLAMA_URL).hostname;
-  const local = ["localhost", "127.0.0.1", "::1", "[::1]"];
-  if (!local.includes(host)) {
+  if (!["localhost", "127.0.0.1", "::1", "[::1]"].includes(host)) {
     throw new Error(`Güvenlik: OLLAMA_URL yalnızca yerel bir adres olabilir (şu an: ${host}).`);
   }
 }
 
-async function ollamaFetch(pathname: string, init: RequestInit = {}, timeoutMs = 60_000) {
-  assertLocalUrl();
-  try {
-    const res = await fetch(`${OLLAMA_URL}${pathname}`, {
-      ...init,
-      headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(timeoutMs),
-      cache: "no-store",
-    });
-    if (!res.ok) throw new OllamaUnavailableError(`Ollama hata döndürdü (HTTP ${res.status}).`);
-    return res;
-  } catch (err) {
-    if (err instanceof OllamaUnavailableError) throw err;
-    if (err instanceof Error && err.name === "TimeoutError") {
-      throw new OllamaUnavailableError("Yapay zekâ yanıtı zaman aşımına uğradı. Lütfen tekrar deneyin.");
-    }
-    throw new OllamaUnavailableError();
-  }
-}
-
-let cachedModel: { name: string; at: number } | null = null;
-
-/** Yüklü modeller arasından llama3 veya mistral'i seçer (OLLAMA_MODEL ile sabitlenebilir). */
-export async function resolveModel(): Promise<string> {
+async function resolveOllamaModel(): Promise<string> {
   if (process.env.OLLAMA_MODEL) return process.env.OLLAMA_MODEL;
   if (cachedModel && Date.now() - cachedModel.at < 5 * 60_000) return cachedModel.name;
-
-  const res = await ollamaFetch("/api/tags", { method: "GET" }, 5_000);
-  const data = (await res.json()) as { models?: { name: string }[] };
-  const names = (data.models ?? []).map((m) => m.name);
+  assertLocalUrl();
+  const res = await request(`${OLLAMA_URL}/api/tags`, { method: "GET" }, 5_000);
+  const names = (((await res.json()) as { models?: { name: string }[] }).models ?? []).map((m) => m.name);
   if (names.length === 0) {
-    throw new OllamaUnavailableError("Ollama çalışıyor fakat yüklü model yok. 'ollama pull llama3' komutunu çalıştırın.");
+    throw new AIUnavailableError("Ollama çalışıyor fakat yüklü model yok. 'ollama pull llama3' komutunu çalıştırın.");
   }
-  const chosen =
-    PREFERRED_MODELS.map((p) => names.find((n) => n.startsWith(p))).find(Boolean) ?? names[0];
+  const chosen = PREFERRED_MODELS.map((p) => names.find((n) => n.startsWith(p))).find(Boolean) ?? names[0];
   cachedModel = { name: chosen!, at: Date.now() };
   return chosen!;
 }
 
-async function chat(system: string, user: string, { json = false, timeoutMs = 90_000 } = {}) {
-  const model = await resolveModel();
-  const res = await ollamaFetch(
-    "/api/chat",
+async function chatOllama(system: string, user: string, json: boolean, timeoutMs: number) {
+  assertLocalUrl();
+  const model = await resolveOllamaModel();
+  const res = await request(
+    `${OLLAMA_URL}/api/chat`,
     {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model,
         stream: false,
@@ -79,6 +124,12 @@ async function chat(system: string, user: string, { json = false, timeoutMs = 90
   );
   const data = (await res.json()) as { message?: { content?: string } };
   return { model, content: data.message?.content?.trim() ?? "" };
+}
+
+/** Bulutta 25 sn (iki deneme Vercel'in 60 sn sınırına sığar); yerel Ollama yavaş olabileceği için 90 sn. */
+async function chat(system: string, user: string, { json = false, timeoutMs }: { json?: boolean; timeoutMs?: number } = {}) {
+  if (provider() === "openai") return chatOpenAI(system, user, timeoutMs ?? 25_000);
+  return chatOllama(system, user, json, timeoutMs ?? 90_000);
 }
 
 // ---------------------------------------------------------------------------
@@ -190,10 +241,10 @@ Sonuç: ${input.isCorrect ? "DOĞRU" : "YANLIŞ"}
 Öğretmen açıklaması: ${input.explanation}`;
 
   try {
-    const { content } = await chat(system, user, { timeoutMs: 45_000 });
+    const { content } = await chat(system, user, { timeoutMs: 20_000 });
     if (content) return { text: content, source: "ai" };
   } catch {
-    // Ollama kapalıysa öğrencinin akışı bozulmasın — hazır açıklamaya düş.
+    // Yapay zekâ hizmetine ulaşılamazsa öğrencinin akışı bozulmasın — hazır açıklamaya düş.
   }
   return {
     text: input.isCorrect

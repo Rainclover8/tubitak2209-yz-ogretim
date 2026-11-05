@@ -70,7 +70,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, { url: string | null; t
           title={title}
           allow="autoplay; encrypted-media; picture-in-picture"
           allowFullScreen
-          referrerPolicy="no-referrer"
+          referrerPolicy="strict-origin-when-cross-origin"
         />
       ) : (
         <video

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PretestPage() {
   const user = await requireUser("student");
-  if (getPretest(user.id)) redirect("/dashboard");
+  if (await getPretest(user.id)) redirect("/dashboard");
   return (
     <PageShell user={user}>
       <PretestClient questions={publicQuestions(PRETEST)} />

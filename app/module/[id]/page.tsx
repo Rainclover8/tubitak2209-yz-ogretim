@@ -9,15 +9,15 @@ export const dynamic = "force-dynamic";
 
 export default async function ModulePage({ params }: { params: { id: string } }) {
   const user = await requireUser("student");
-  if (!getPretest(user.id)) redirect("/pretest");
+  if (!(await getPretest(user.id))) redirect("/pretest");
 
-  const modules = getModulesForStudent(user.id);
+  const modules = await getModulesForStudent(user.id);
   const idx = modules.findIndex((m) => m.id === Number(params.id));
   if (idx === -1) notFound();
   const mod = modules[idx];
   if (mod.status === "locked") redirect("/dashboard");
 
-  const q = currentQuestion(user.id, mod.id);
+  const q = await currentQuestion(user.id, mod.id);
 
   return (
     <PageShell user={user}>

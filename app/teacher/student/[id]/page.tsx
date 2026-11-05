@@ -6,7 +6,8 @@ import { LevelBadge } from "@/components/level-badge";
 import { PromptAnalysisView } from "@/components/prompt-analysis-view";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
-import { getDb, type PromptExerciseRow, type UserRow } from "@/lib/db";
+import { db, must } from "@/lib/supabase/admin";
+import type { Profile, PromptExerciseRow } from "@/lib/types";
 import { getModulesForStudent, getPosttest, getPretest } from "@/lib/learning";
 import { formatDate } from "@/lib/utils";
 
@@ -14,18 +15,21 @@ export const dynamic = "force-dynamic";
 
 export default async function StudentDetailPage({ params }: { params: { id: string } }) {
   const teacher = await requireUser("teacher");
-  const db = getDb();
-  const student = db
-    .prepare("SELECT id, name, email, role, created_at FROM users WHERE id = ? AND role = 'student'")
-    .get(Number(params.id)) as Omit<UserRow, "password_hash"> | undefined;
+  const { data: student } = await db()
+    .from("profiles")
+    .select("*")
+    .eq("id", params.id)
+    .eq("role", "student")
+    .maybeSingle<Profile>();
   if (!student) notFound();
 
-  const pre = getPretest(student.id);
-  const post = getPosttest(student.id);
-  const modules = getModulesForStudent(student.id);
-  const prompts = db
-    .prepare("SELECT * FROM prompt_exercises WHERE user_id = ? ORDER BY id DESC")
-    .all(student.id) as PromptExerciseRow[];
+  const [pre, post, modules, promptsRes] = await Promise.all([
+    getPretest(student.id),
+    getPosttest(student.id),
+    getModulesForStudent(student.id),
+    db().from("prompt_exercises").select("*").eq("user_id", student.id).order("submitted_at", { ascending: false }),
+  ]);
+  const prompts = (must(promptsRes, "Promptlar okunamadı") ?? []) as PromptExerciseRow[];
 
   return (
     <PageShell user={teacher}>
@@ -35,9 +39,9 @@ export default async function StudentDetailPage({ params }: { params: { id: stri
         </Link>
 
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-extrabold text-slate-900">{student.name}</h1>
+          <h1 className="text-2xl font-extrabold text-slate-900">{student.full_name}</h1>
           <LevelBadge level={pre?.level ?? null} />
-          <span className="text-sm text-slate-500">{student.email}</span>
+          <span className="text-sm text-slate-500">{student.email} · kayıt: {formatDate(student.created_at)}</span>
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
@@ -110,7 +114,7 @@ export default async function StudentDetailPage({ params }: { params: { id: stri
                   {p.scenario && <p className="text-sm text-slate-500">Senaryo: {p.scenario}</p>}
                   <blockquote className="whitespace-pre-line rounded-md bg-slate-50 p-3 text-sm italic">{p.prompt_text}</blockquote>
                   {p.ai_analysis ? (
-                    <PromptAnalysisView a={JSON.parse(p.ai_analysis)} />
+                    <PromptAnalysisView a={p.ai_analysis} />
                   ) : (
                     <p className="text-sm">{p.ai_feedback}</p>
                   )}

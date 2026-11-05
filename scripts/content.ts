@@ -1,5 +1,5 @@
-import type Database from "better-sqlite3";
-import bcrypt from "bcryptjs";
+// Modül içerikleri ve doğrulama soruları — supabase/seed.sql bu dosyadan üretilir.
+// Değiştirdikten sonra: npm run db:generate-seed
 
 type SeedQuestion = { q: string; options: string[]; correct: number; explanation: string };
 type SeedModule = {
@@ -10,13 +10,6 @@ type SeedModule = {
   content_text: string;
   questions: SeedQuestion[];
 };
-
-const USERS = [
-  { name: "Admin", email: "admin@hendekmyo.edu.tr", password: "admin123", role: "teacher" },
-  { name: "Ahmet Yılmaz", email: "ahmet@test.com", password: "123456", role: "student" },
-  { name: "Fatma Demir", email: "fatma@test.com", password: "123456", role: "student" },
-  { name: "Mehmet Kaya", email: "mehmet@test.com", password: "123456", role: "student" },
-] as const;
 
 export const MODULES: SeedModule[] = [
   {
@@ -288,34 +281,3 @@ Dikkat edilmesi gerekenler:
     ],
   },
 ];
-
-export function seedDatabase(db: Database.Database, { verbose = false } = {}) {
-  const insertUser = db.prepare(
-    "INSERT OR IGNORE INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)"
-  );
-  const insertModule = db.prepare(
-    "INSERT INTO modules (title, description, level, order_index, video_url, content_text) VALUES (?, ?, ?, ?, ?, ?)"
-  );
-  const insertQuestion = db.prepare(
-    "INSERT INTO questions (module_id, question_text, options_json, correct_answer, explanation) VALUES (?, ?, ?, ?, ?)"
-  );
-
-  const tx = db.transaction(() => {
-    for (const u of USERS) {
-      insertUser.run(u.name, u.email, bcrypt.hashSync(u.password, 10), u.role);
-    }
-    const moduleCount = (db.prepare("SELECT COUNT(*) AS c FROM modules").get() as { c: number }).c;
-    if (moduleCount === 0) {
-      MODULES.forEach((m, i) => {
-        const res = insertModule.run(m.title, m.description, m.level, i + 1, m.video_url, m.content_text);
-        for (const q of m.questions) {
-          insertQuestion.run(res.lastInsertRowid, q.q, JSON.stringify(q.options), q.correct, q.explanation);
-        }
-      });
-    }
-  });
-  tx();
-  if (verbose) {
-    console.log(`✓ ${USERS.length} kullanıcı, ${MODULES.length} modül ve ${MODULES.length * 3} soru hazır.`);
-  }
-}

@@ -1,18 +1,17 @@
 import { NextResponse } from "next/server";
 import { apiUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import { db } from "@/lib/supabase/admin";
 import { badRequest, forbidden, readJson, unauthorized } from "@/lib/api";
 import { getPretest, LEVEL_LABELS, levelFromScore } from "@/lib/learning";
 import { gradeTest, PRETEST, publicQuestions } from "@/lib/tests";
 
-export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** Soruları (cevapsız) veya mevcut sonucu döndürür. */
 export async function GET() {
   const user = await apiUser("student");
   if (!user) return unauthorized();
-  const existing = getPretest(user.id);
+  const existing = await getPretest(user.id);
   if (existing) {
     return NextResponse.json({ completed: true, score: existing.score, total: PRETEST.length, level: existing.level });
   }
@@ -23,7 +22,7 @@ export async function GET() {
 export async function POST(req: Request) {
   const user = await apiUser("student");
   if (!user) return unauthorized();
-  if (getPretest(user.id)) return forbidden("Ön testi zaten tamamladınız.");
+  if (await getPretest(user.id)) return forbidden("Ön testi zaten tamamladınız.");
 
   const body = await readJson<{ answers?: Record<string, number> }>(req);
   const answers = body?.answers;
@@ -33,9 +32,14 @@ export async function POST(req: Request) {
   const result = gradeTest(PRETEST, answers);
   const level = levelFromScore(result.score);
 
-  getDb()
-    .prepare("INSERT INTO pretest_results (user_id, score, level, answers_json) VALUES (?, ?, ?, ?)")
-    .run(user.id, result.score, level, JSON.stringify({ answers, byTopic: result.byTopic, detail: result.detail }));
+  const { error } = await db()
+    .from("pretest_results")
+    .insert({ user_id: user.id, score: result.score, level, answers_json: { answers, byTopic: result.byTopic, detail: result.detail } });
+  if (error) {
+    // 23505 = unique ihlali → aynı anda iki gönderim
+    if (error.code === "23505") return forbidden("Ön testi zaten tamamladınız.");
+    return NextResponse.json({ error: "Sonuç kaydedilemedi. Lütfen tekrar deneyin." }, { status: 500 });
+  }
 
   return NextResponse.json({
     score: result.score,

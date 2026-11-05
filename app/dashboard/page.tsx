@@ -4,18 +4,20 @@ import { PageShell } from "@/components/app-header";
 import { LevelBadge } from "@/components/level-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge, Progress } from "@/components/ui/misc";
+import { Alert, Badge, Progress } from "@/components/ui/misc";
 import { requireUser } from "@/lib/auth";
 import { getModulesForStudent, getPosttest, getPretest, type ModuleWithStatus } from "@/lib/learning";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: { dogrulandi?: string; sifre?: string } }) {
   const user = await requireUser("student");
-  const pretest = getPretest(user.id);
-  const posttest = getPosttest(user.id);
-  const modules = getModulesForStudent(user.id);
+  const [pretest, posttest, modules] = await Promise.all([
+    getPretest(user.id),
+    getPosttest(user.id),
+    getModulesForStudent(user.id),
+  ]);
   const completed = modules.filter((m) => m.status === "completed").length;
   const percent = modules.length ? Math.round((completed / modules.length) * 100) : 0;
   const allDone = modules.length > 0 && completed === modules.length;
@@ -24,6 +26,8 @@ export default async function DashboardPage() {
   return (
     <PageShell user={user}>
       <div className="space-y-6">
+        {searchParams.dogrulandi && <Alert variant="success">E-posta adresin doğrulandı. Hoş geldin! 🎉</Alert>}
+        {searchParams.sifre === "guncellendi" && <Alert variant="success">Şifren güncellendi.</Alert>}
         {/* Karşılama */}
         <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>

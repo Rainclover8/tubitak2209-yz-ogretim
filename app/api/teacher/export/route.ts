@@ -3,7 +3,6 @@ import { unauthorized } from "@/lib/api";
 import { LEVEL_LABELS } from "@/lib/learning";
 import { getStudentStats } from "@/lib/stats";
 
-export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const cell = (v: unknown) => {
@@ -32,7 +31,7 @@ export async function GET() {
     "Prompt Sayısı",
     "Ort. Prompt Puanı",
   ];
-  const rows = getStudentStats().map((s) => [
+  const rows = (await getStudentStats()).map((s) => [
     s.name,
     s.email,
     s.level ? LEVEL_LABELS[s.level] : "",

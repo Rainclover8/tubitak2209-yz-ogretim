@@ -1,12 +1,14 @@
 // Öğretmen paneli ve CSV dışa aktarımı için ortak istatistikler
-import { getDb, type Level } from "./db";
-import { getModulesForStudent } from "./learning";
-import { POSTTEST, PRETEST } from "./tests";
+import { db, must } from "@/lib/supabase/admin";
+import { computeModuleStatuses, getAllModules } from "@/lib/learning";
+import { POSTTEST, PRETEST } from "@/lib/tests";
+import type { Level, Profile } from "@/lib/types";
 
 export type StudentStat = {
-  id: number;
+  id: string;
   name: string;
   email: string;
+  createdAt: string;
   level: Level | null;
   pretestScore: number | null;
   posttestScore: number | null;
@@ -17,30 +19,51 @@ export type StudentStat = {
   avgPromptScore: number | null;
 };
 
-export function getStudentStats(): StudentStat[] {
-  const db = getDb();
-  const rows = db
-    .prepare(
-      `SELECT u.id, u.name, u.email,
-              pr.score AS pretestScore, pr.level AS level,
-              po.score AS posttestScore,
-              (SELECT COALESCE(SUM(attempts),0) FROM student_progress sp WHERE sp.user_id = u.id) AS totalAttempts,
-              (SELECT COUNT(*) FROM prompt_exercises pe WHERE pe.user_id = u.id) AS promptCount,
-              (SELECT ROUND(AVG(ai_score),1) FROM prompt_exercises pe WHERE pe.user_id = u.id) AS avgPromptScore
-         FROM users u
-         LEFT JOIN pretest_results pr ON pr.user_id = u.id
-         LEFT JOIN posttest_results po ON po.user_id = u.id
-        WHERE u.role = 'student'
-        ORDER BY u.name COLLATE NOCASE`
-    )
-    .all() as Omit<StudentStat, "completedModules" | "totalModules">[];
+/** Tüm öğrencilerin istatistikleri — 4 sorguda toplu çekilir (öğrenci başına sorgu yok). */
+export async function getStudentStats(): Promise<StudentStat[]> {
+  const client = db();
+  const [students, pre, post, progress, prompts, modules] = await Promise.all([
+    client.from("profiles").select("*").eq("role", "student").order("full_name"),
+    client.from("pretest_results").select("user_id, score, level"),
+    client.from("posttest_results").select("user_id, score"),
+    client.from("student_progress").select("user_id, module_id, is_completed, attempts"),
+    client.from("prompt_exercises").select("user_id, ai_score"),
+    getAllModules(),
+  ]);
 
-  return rows.map((r) => {
-    const mods = getModulesForStudent(r.id);
+  const preBy = new Map((must(pre, "Ön testler") ?? []).map((r: { user_id: string; score: number; level: Level }) => [r.user_id, r]));
+  const postBy = new Map((must(post, "Son testler") ?? []).map((r: { user_id: string; score: number }) => [r.user_id, r]));
+  const progBy = new Map<string, { module_id: number; is_completed: boolean; attempts: number }[]>();
+  for (const p of must(progress, "İlerleme") ?? []) {
+    const list = progBy.get(p.user_id) ?? [];
+    list.push(p);
+    progBy.set(p.user_id, list);
+  }
+  const promptBy = new Map<string, number[]>();
+  for (const p of must(prompts, "Promptlar") ?? []) {
+    const list = promptBy.get(p.user_id) ?? [];
+    if (p.ai_score != null) list.push(p.ai_score);
+    else list.push(NaN);
+    promptBy.set(p.user_id, list);
+  }
+
+  return ((must(students, "Öğrenciler") ?? []) as Profile[]).map((s) => {
+    const prog = progBy.get(s.id) ?? [];
+    const mods = computeModuleStatuses(modules, preBy.get(s.id)?.level ?? null, prog);
+    const scores = (promptBy.get(s.id) ?? []).filter((x) => !Number.isNaN(x));
     return {
-      ...r,
+      id: s.id,
+      name: s.full_name,
+      email: s.email,
+      createdAt: s.created_at,
+      level: preBy.get(s.id)?.level ?? null,
+      pretestScore: preBy.get(s.id)?.score ?? null,
+      posttestScore: postBy.get(s.id)?.score ?? null,
       completedModules: mods.filter((m) => m.status === "completed").length,
       totalModules: mods.length,
+      totalAttempts: prog.reduce((a, p) => a + p.attempts, 0),
+      promptCount: promptBy.get(s.id)?.length ?? 0,
+      avgPromptScore: scores.length ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10 : null,
     };
   });
 }

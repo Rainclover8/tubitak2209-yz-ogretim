@@ -1,5 +1,6 @@
 // Uyarlanabilir öğrenme mantığı: seviye belirleme, modül filtreleme ve kilit durumu.
-import { getDb, type Level, type ModuleRow, type PretestRow, type PosttestRow, type ProgressRow } from "./db";
+import { db, must } from "@/lib/supabase/admin";
+import type { Level, ModuleRow, PosttestRow, PretestRow, ProgressRow } from "@/lib/types";
 
 export { LEVEL_LABELS } from "./levels";
 
@@ -12,12 +13,18 @@ export function levelFromScore(correct: number): Level {
   return "beginner";
 }
 
-export function getPretest(userId: number) {
-  return getDb().prepare("SELECT * FROM pretest_results WHERE user_id = ?").get(userId) as PretestRow | undefined;
+export async function getPretest(userId: string) {
+  return must(
+    await db().from("pretest_results").select("*").eq("user_id", userId).maybeSingle<PretestRow>(),
+    "Ön test okunamadı"
+  );
 }
 
-export function getPosttest(userId: number) {
-  return getDb().prepare("SELECT * FROM posttest_results WHERE user_id = ?").get(userId) as PosttestRow | undefined;
+export async function getPosttest(userId: string) {
+  return must(
+    await db().from("posttest_results").select("*").eq("user_id", userId).maybeSingle<PosttestRow>(),
+    "Son test okunamadı"
+  );
 }
 
 export type ModuleWithStatus = ModuleRow & {
@@ -25,33 +32,54 @@ export type ModuleWithStatus = ModuleRow & {
   attempts: number;
 };
 
+let modulesCache: { at: number; rows: ModuleRow[] } | null = null;
+
+/** Modül listesi nadiren değişir; 60 sn önbellekte tutulur. */
+export async function getAllModules(): Promise<ModuleRow[]> {
+  if (modulesCache && Date.now() - modulesCache.at < 60_000) return modulesCache.rows;
+  const rows = must(
+    await db().from("modules").select("*").order("order_index").order("id"),
+    "Modüller okunamadı"
+  ) as ModuleRow[];
+  modulesCache = { at: Date.now(), rows };
+  return rows;
+}
+
+/** Saf hesaplama: seviye + ilerlemeye göre modül durumları. */
+export function computeModuleStatuses(
+  modules: ModuleRow[],
+  level: Level | null,
+  progress: Pick<ProgressRow, "module_id" | "is_completed" | "attempts">[]
+): ModuleWithStatus[] {
+  const lvl: Level = level ?? "beginner";
+  const byModule = new Map(progress.map((p) => [p.module_id, p]));
+  let previousDone = level !== null; // ön test yapılmadan hiçbir modül açılmaz
+  return modules
+    .filter((m) => LEVEL_RANK[m.level] <= LEVEL_RANK[lvl])
+    .map((m) => {
+      const p = byModule.get(m.id);
+      const done = !!p?.is_completed;
+      const status: ModuleWithStatus["status"] = done ? "completed" : previousDone ? "available" : "locked";
+      previousDone = done;
+      return { ...m, status, attempts: p?.attempts ?? 0 };
+    });
+}
+
 /**
  * Öğrencinin seviyesine uygun modülleri döndürür.
  * Kural: öğrenci kendi seviyesi ve altındaki modülleri görür (kümülatif).
  * Modüller sırayla açılır — bir önceki tamamlanmadan sonraki kilitlidir.
  */
-export function getModulesForStudent(userId: number): ModuleWithStatus[] {
-  const db = getDb();
-  const pretest = getPretest(userId);
-  const level: Level = pretest?.level ?? "beginner";
-
-  const modules = (db.prepare("SELECT * FROM modules ORDER BY order_index, id").all() as ModuleRow[]).filter(
-    (m) => LEVEL_RANK[m.level] <= LEVEL_RANK[level]
-  );
-  const progress = db.prepare("SELECT * FROM student_progress WHERE user_id = ?").all(userId) as ProgressRow[];
-  const byModule = new Map(progress.map((p) => [p.module_id, p]));
-
-  let previousDone = !!pretest; // ön test yapılmadan hiçbir modül açılmaz
-  return modules.map((m) => {
-    const p = byModule.get(m.id);
-    const done = !!p?.is_completed;
-    const status: ModuleWithStatus["status"] = done ? "completed" : previousDone ? "available" : "locked";
-    previousDone = done;
-    return { ...m, status, attempts: p?.attempts ?? 0 };
-  });
+export async function getModulesForStudent(userId: string): Promise<ModuleWithStatus[]> {
+  const [modules, pretest, progress] = await Promise.all([
+    getAllModules(),
+    getPretest(userId),
+    db().from("student_progress").select("module_id, is_completed, attempts").eq("user_id", userId),
+  ]);
+  return computeModuleStatuses(modules, pretest?.level ?? null, must(progress, "İlerleme okunamadı") ?? []);
 }
 
-export function allModulesCompleted(userId: number) {
-  const mods = getModulesForStudent(userId);
+export async function allModulesCompleted(userId: string) {
+  const mods = await getModulesForStudent(userId);
   return mods.length > 0 && mods.every((m) => m.status === "completed");
 }
