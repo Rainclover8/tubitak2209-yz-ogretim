@@ -12,7 +12,9 @@ type Provider = "openai" | "ollama";
 function provider(): Provider {
   const p = process.env.AI_PROVIDER?.toLowerCase();
   if (p === "openai" || p === "ollama") return p;
-  return process.env.AI_API_KEY ? "openai" : "ollama";
+  if (process.env.AI_API_KEY) return "openai";
+  // Vercel'de Ollama'ya ulaşılamaz: anahtar unutulduysa açık bir yapılandırma hatası verilsin.
+  return process.env.VERCEL ? "openai" : "ollama";
 }
 
 export function aiProviderLabel() {

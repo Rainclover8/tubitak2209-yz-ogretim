@@ -32,7 +32,14 @@ export async function GET(request: NextRequest) {
     ok = !error;
   }
 
-  if (!ok) return NextResponse.redirect(new URL("/login?hata=baglanti", origin));
+  if (!ok) {
+    // Supabase'in varsayılan şablonunda (PKCE) "code" yalnızca e-posta doğrulandıktan sonra gelir;
+    // değişim başarısızsa büyük olasılıkla bağlantı farklı tarayıcıda açıldı → e-posta yine de doğrulandı.
+    if (code && next !== "/reset-password") return NextResponse.redirect(new URL("/login?dogrulandi=1", origin));
+    if (next === "/reset-password" || type === "recovery")
+      return NextResponse.redirect(new URL("/forgot-password?hata=baglanti", origin));
+    return NextResponse.redirect(new URL("/login?hata=baglanti", origin));
+  }
 
   const dest = type === "recovery" ? "/reset-password" : type === "signup" || type === "email" ? `${next}${next.includes("?") ? "&" : "?"}dogrulandi=1` : next;
   return NextResponse.redirect(new URL(dest, origin));

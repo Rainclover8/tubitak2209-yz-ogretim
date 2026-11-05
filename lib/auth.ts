@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { db } from "@/lib/supabase/admin";
@@ -7,20 +8,21 @@ export type { Role };
 export type SessionUser = { id: string; name: string; email: string; role: Role };
 
 /**
- * Oturumdaki kullanıcıyı Supabase Auth sunucusunda doğrular (getUser — çerezdeki
- * token'a körü körüne güvenmez) ve rolünü profiles tablosundan okur.
+ * Oturumdaki kullanıcıyı doğrular ve rolünü profiles tablosundan okur.
+ * getClaims(): JWT imzasını Supabase'in açık anahtarıyla (JWKS, önbellekli) yerelde doğrular —
+ * her istekte Auth sunucusuna gitmez. Çerezdeki token'a körü körüne güvenmez (getSession'dan farkı).
+ * cache(): aynı istek içinde birden çok çağrılırsa tek sefer çalışır.
  */
-export async function getSessionUser(): Promise<SessionUser | null> {
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const supabase = createSupabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  const { data, error } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (error || !userId) return null;
 
-  const { data: profile } = await db().from("profiles").select("*").eq("id", user.id).maybeSingle<Profile>();
+  const { data: profile } = await db().from("profiles").select("*").eq("id", userId).maybeSingle<Profile>();
   if (!profile) return null;
   return { id: profile.id, name: profile.full_name, email: profile.email, role: profile.role };
-}
+});
 
 export const homeFor = (role: Role) => (role === "teacher" ? "/teacher" : "/dashboard");
 

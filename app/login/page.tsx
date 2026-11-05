@@ -8,7 +8,7 @@ import { LoginForm } from "./login-form";
 
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage({ searchParams }: { searchParams: { hata?: string } }) {
+export default async function LoginPage({ searchParams }: { searchParams: { hata?: string; dogrulandi?: string } }) {
   const user = await getSessionUser();
   if (user) redirect(homeFor(user.role));
 
@@ -25,6 +25,11 @@ export default async function LoginPage({ searchParams }: { searchParams: { hata
         </Link>
       }
     >
+      {searchParams.dogrulandi && (
+        <Alert variant="success" className="mb-4">
+          E-posta adresin doğrulandı. Şimdi e-posta ve şifrenle giriş yapabilirsin.
+        </Alert>
+      )}
       {searchParams.hata === "baglanti" && (
         <Alert variant="error" className="mb-4">
           Bağlantının süresi dolmuş veya daha önce kullanılmış. Giriş yapmayı deneyin; e-postanız doğrulanmadıysa yeni

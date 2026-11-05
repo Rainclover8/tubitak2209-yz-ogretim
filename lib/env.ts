@@ -23,9 +23,16 @@ export const env = {
 };
 
 /** E-posta bağlantılarında kullanılacak site adresi (ör. https://proje.vercel.app). */
+/**
+ * Öncelik: isteğin geldiği adres → NEXT_PUBLIC_SITE_URL → Vercel'in verdiği adres.
+ * Böylece yerelde localhost, Vercel'de gerçek alan adı otomatik kullanılır.
+ * (Server action'larda Next.js, Origin başlığının Host ile aynı olduğunu zaten doğrular.)
+ */
 export function siteUrl(requestOrigin?: string | null) {
+  if (requestOrigin && /^https?:\/\//.test(requestOrigin)) return requestOrigin.replace(/\/$/, "");
   const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
   if (fromEnv) return fromEnv;
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
-  return requestOrigin ?? "http://localhost:3000";
+  return "http://localhost:3000";
 }

@@ -1,17 +1,33 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { useFormState } from "react-dom";
 import { Send } from "lucide-react";
 import { requestPasswordReset, type FormState } from "@/app/auth/actions";
 import { AuthShell } from "@/components/auth-shell";
 import { FormMessage, SubmitButton } from "@/components/form-bits";
-import { Input, Label } from "@/components/ui/misc";
+import { Alert, Input, Label } from "@/components/ui/misc";
+
+function LinkError() {
+  const params = useSearchParams();
+  if (params.get("hata") !== "baglanti") return null;
+  return (
+    <Alert variant="warning" className="mb-4">
+      Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş. Bağlantıyı, isteği yaptığın tarayıcıda açmayı dene ya da
+      aşağıdan yeni bir bağlantı iste.
+    </Alert>
+  );
+}
 
 export default function ForgotPasswordPage() {
   const [state, action] = useFormState<FormState, FormData>(requestPasswordReset, null);
   return (
     <AuthShell title="Şifremi Unuttum" description="E-posta adresini yaz; şifreni sıfırlaman için bir bağlantı gönderelim.">
+      <Suspense>
+        <LinkError />
+      </Suspense>
       {state?.success ? (
         <FormMessage state={state} />
       ) : (

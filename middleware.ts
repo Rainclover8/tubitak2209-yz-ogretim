@@ -32,9 +32,9 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims: JWT'yi yerelde doğrular; token süresi dolmuşsa refresh token ile yeniler ve çerezi günceller.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub;
 
   const { pathname } = request.nextUrl;
   if (!user && PROTECTED.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
