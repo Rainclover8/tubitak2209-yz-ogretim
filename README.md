@@ -45,7 +45,7 @@ openssl rand -base64 32
 npm run db:seed
 ```
 
-Bu komut `data/app.db` dosyasını oluşturur ve örnek verileri yükler. (Veritabanı boşsa uygulama ilk açılışta da otomatik yükler.) Her şeyi silip baştan kurmak için:
+Bu komut `data/app.db` dosyasını oluşturur ve örnek verileri yükler. (Veritabanı boşsa uygulama ilk açılışta da otomatik yükler.) Her şeyi silip baştan kurmak için (uygulama çalışırken de güvenle çalıştırılabilir):
 
 ```bash
 npm run db:reset
@@ -108,6 +108,20 @@ npm run build && npm start
 Tarayıcıda açın: http://localhost:3000
 
 > **Sınıf ağında kullanım:** Öğrenciler kendi cihazlarından bağlanacaksa `npm start -- -H 0.0.0.0` ile başlatın ve `.env.local` içindeki `NEXTAUTH_URL` değerini bu bilgisayarın yerel IP adresiyle güncelleyin (ör. `http://192.168.1.20:3000`). Veriler yine yalnızca bu bilgisayarda kalır.
+
+---
+
+## Sorun giderme
+
+**"Giriş Yap"a basınca sayfa yenileniyor / Çıkış çalışmıyor:** Büyük olasılıkla disk dolu. `npm run dev` sayfaları anında derleyip `.next` klasörüne yazar; yer kalmazsa tarayıcı JavaScript dosyalarını yükleyemez (`ChunkLoadError`). Disk alanı açın, ardından:
+
+```bash
+rm -rf .next && npm run build && npm start
+```
+
+Sınıfta her zaman `npm run build && npm start` (üretim modu) kullanın: bir kez derlenir, çalışırken diske yazmaz ve daha hızlıdır.
+
+**"E-posta veya şifre hatalı":** Uygulamada kayıt sayfası yoktur; yalnızca veritabanındaki hesaplar giriş yapabilir (bkz. aşağıdaki örnek hesaplar ve [Öğrenci ekleme](#öğrenci-ekleme)).
 
 ---
 
@@ -218,6 +232,7 @@ db/
   schema.sql             Tablo tanımları
   seed-data.ts           Örnek kullanıcılar, 6 modül, 18 soru
   seed.ts                Seed komutu
+  reset.ts               Tüm verileri silip örnek verileri yeniden yükler
 middleware.ts            Rol bazlı sayfa koruması
 ```
 

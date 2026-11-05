@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { VideoOff } from "lucide-react";
 
 export type VideoPlayerHandle = { replay: () => void };
@@ -23,6 +23,13 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, { url: string | null; t
   const [failed, setFailed] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
   const ytId = url ? youtubeId(url) : null;
+
+  // Sunucuda oluşturulan <video>, React olay dinleyicilerini bağlamadan önce hata verebilir
+  // (ör. dosya yok → 404). Bu durumda onError hiç tetiklenmez; bağlandıktan sonra elle kontrol et.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (v && (v.error || v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)) setFailed(true);
+  }, [url]);
 
   useImperativeHandle(ref, () => ({
     replay() {

@@ -20,7 +20,7 @@ export function LoginForm() {
     const res = await signIn("credentials", { email, password, redirect: false });
     if (!res || res.error) {
       setLoading(false);
-      setError("Kullanıcı adı veya şifre hatalı. Lütfen tekrar deneyin.");
+      setError("E-posta veya şifre hatalı. Lütfen tekrar deneyin. Hesabınız yoksa ders öğretim elemanına başvurun.");
       return;
     }
     // Rol bazlı yönlendirmeyi ana sayfa yapar (öğrenci → /dashboard, öğretmen → /teacher)
@@ -64,6 +64,9 @@ export function LoginForm() {
             {loading ? <Loader2 className="animate-spin" /> : <LogIn />}
             {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
           </Button>
+          <p className="text-center text-xs text-slate-500">
+            Hesaplar ders öğretim elemanı tarafından oluşturulur. Giriş bilgileriniz yoksa öğretmeninize başvurun.
+          </p>
         </form>
       </CardContent>
     </Card>
