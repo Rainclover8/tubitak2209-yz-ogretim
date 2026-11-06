@@ -1,5 +1,10 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
+
+/** @type {(phase: string) => import('next').NextConfig} */
+const nextConfig = (phase) => ({
+  // Geliştirme sunucusu (npm run dev) ayrı klasör kullanır: aynı anda "next build" çalışırsa
+  // birbirinin dosyalarını bozmasınlar ("Cannot find module './276.js'" hatası).
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
   poweredByHeader: false,
   async headers() {
     return [
@@ -15,5 +20,5 @@ const nextConfig = {
       },
     ];
   },
-};
+});
 export default nextConfig;
