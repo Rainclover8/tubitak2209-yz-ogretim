@@ -22,50 +22,32 @@ export const MODULES: SeedModule[] = [
       "SUBÜ BYS'ye nasıl giriş yapılır, kullanıcı adın ve ilk şifren nedir, ders kaydı, not ve belge işlemleri nereden yapılır?",
     level: "beginner",
     video_url: "/videos/modul-1.mp4",
-    content_text: `Bilgi Yönetim Sistemi (BYS), Sakarya Uygulamalı Bilimler Üniversitesi'nde (SUBÜ) akademik hayatının dijital merkezidir. Adresi: bys.subu.edu.tr
+    content_text: `BYS (Bilgi Yönetim Sistemi), okuldaki resmî işlerinin yapıldığı yerdir: ders kaydı, ders programı, notlar ve belgeler.
 
-BYS'de neler yaparsın?
-• Dönem başında derse yazılma (ders kaydı) ve danışman onayını takip etme
-• Ara sınav, final ve bütünleme notlarını görme
-• Transkript ve öğrenci belgesi alma
-• Kişisel ve iletişim bilgilerini güncelleme
+Adres: bys.subu.edu.tr
+Kullanıcı adı: öğrenci numaran
+İlk şifre: genellikle T.C. kimlik numaran
 
-Önemli: Uzaktan Eğitim Platformu (LMS) hesabın da BYS'den gelir. BYS'de ders kaydın ve danışman onayın tamamlandıktan sonra derslerin en geç 24 saat içinde LMS'ye aktarılır.
-
-Dikkat:
-• Yalnızca subu.edu.tr uzantılı resmî adreslerden giriş yap.
-• İlk girişten sonra şifreni kendine özel, güçlü bir şifreyle değiştir.
-• Ortak bilgisayarlarda işin bitince mutlaka "Çıkış" yap.`,
+LMS hesabın da BYS'den gelir. Ders kaydın onaylanınca derslerin 24 saat içinde LMS'de görünür.`,
     steps: [
       {
-        title: "Öğrenci numaranı öğren",
-        text: "Öğrenci numaranı bilmiyorsan ogrencisorgula.bys.subu.edu.tr/OgrenciNumarasi/Index adresine T.C. kimlik numaranı yazarak öğrenebilirsin. Öğrenci numaran aynı zamanda kullanıcı adındır.",
-        image: "/modules/bys/01-numara-sorgula.png",
+        title: "Giriş yap",
+        text: "bys.subu.edu.tr adresine git. Kutuya sadece öğrenci numaranı yaz, şifreni gir, Giriş'e bas.",
+        image: "/modules/bys/01-giris.png",
       },
       {
-        title: "bys.subu.edu.tr adresine git",
-        text: "Tarayıcının adres çubuğuna bys.subu.edu.tr yaz. Adresin subu.edu.tr ile bittiğinden emin ol.",
-        image: "/modules/bys/02-giris-sayfasi.png",
+        title: "Giremiyor musun?",
+        text: "e-Devlet ile de girebilirsin. Şifreni unuttuysan \"Şifremi Unuttum\", numaranı bilmiyorsan \"Öğrenci Numara Sorgulama\" bağlantısını kullan.",
+        image: "/modules/bys/02-giremiyorum.png",
       },
       {
-        title: "Kullanıcı adı ve şifreni gir",
-        text: "Kullanıcı Adı: öğrenci numaran (noktasız). İlk girişte şifre: T.C. kimlik numaran. Kişisel e-posta adresinle veya T.C. kimlik numaranı kullanıcı adı olarak yazarak giriş yapılamaz.",
-        image: "/modules/bys/03-kullanici-adi-sifre.png",
+        title: "Menüyü tanı",
+        text: "Sol menüden ders programına, notlarına, ders kaydına ve belgelerine ulaşırsın. İşin bitince çıkış yap.",
+        image: "/modules/bys/03-menu.png",
       },
       {
-        title: "Ana sayfayı tanı",
-        text: "Giriş yaptıktan sonra menüden ders kaydı, not görüntüleme ve belge işlemlerine ulaşabilirsin.",
-        image: "/modules/bys/04-ana-sayfa.png",
-      },
-      {
-        title: "Ders kaydı ve danışman onayı",
-        text: "Ders kaydı tarihleri akademik takvimde ilan edilir. Derslerini seç, kaydet ve danışman onayını takip et. Son güne bırakma.",
-        image: "/modules/bys/05-ders-kaydi.png",
-      },
-      {
-        title: "Notlarını ve belgelerini görüntüle",
-        text: "Sınav notlarını, transkriptini ve öğrenci belgeni BYS'den görüntüleyebilir ve indirebilirsin.",
-        image: "/modules/bys/06-notlar.png",
+        title: "Duyuruları takip et",
+        text: "Ana sayfada hocaların duyuruları görünür (ör. sınav yeri ve saati). Sık sık kontrol et.",
       },
     ],
     questions: [

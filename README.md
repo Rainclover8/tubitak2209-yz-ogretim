@@ -136,12 +136,9 @@ Modüllerdeki "Adım adım" bölümü bu dosyaları gösterir. Dosya yoksa "Ekra
 **Ad, öğrenci numarası, notlar, T.C. kimlik no gibi kişisel bilgileri göndermeden önce karartın.** PNG veya JPG; adlar tam olarak şöyle olmalı (JPG ise uzantıyı `content.ts`'te de değiştirin):
 
 ```
-public/modules/bys/01-numara-sorgula.png     Öğrenci numarası sorgulama sayfası
-public/modules/bys/02-giris-sayfasi.png      bys.subu.edu.tr giriş ekranı (boş)
-public/modules/bys/03-kullanici-adi-sifre.png Kullanıcı adı/şifre alanları (şifre görünmesin)
-public/modules/bys/04-ana-sayfa.png          Giriş sonrası ana sayfa / menü
-public/modules/bys/05-ders-kaydi.png         Ders kaydı ekranı
-public/modules/bys/06-notlar.png             Not / transkript ekranı
+public/modules/bys/01-giris.png         ✓ eklendi (giriş ekranı, işaretli)
+public/modules/bys/02-giremiyorum.png   ✓ eklendi (e-Devlet / şifremi unuttum / numara sorgulama)
+public/modules/bys/03-menu.png          ✓ eklendi (sol menü; kişisel bilgiler bulanık)
 public/modules/lms/01-giris-sayfasi.png      lms.subu.edu.tr giriş ekranı
 public/modules/lms/02-giris-bilgileri.png    Kullanıcı adı/parola + e-Devlet düğmesi
 public/modules/lms/03-derslerim.png          Ders listesi
