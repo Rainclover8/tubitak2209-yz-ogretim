@@ -12,7 +12,9 @@ export type Profile = {
   created_at: string;
 };
 
-export type ModuleStep = { title: string; text: string; image?: string };
+/** Görsel üzerindeki tıklanabilir alan: konum/boyut görselin yüzdesi; sim = components/sim/screens.tsx'deki ekran kimliği. */
+export type Hotspot = { x: number; y: number; w: number; h: number; label: string; sim: string };
+export type ModuleStep = { title: string; text: string; image?: string; hotspots?: Hotspot[] };
 
 export type ModuleRow = {
   id: number;

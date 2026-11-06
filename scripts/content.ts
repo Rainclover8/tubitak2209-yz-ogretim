@@ -2,7 +2,8 @@
 // Değiştirdikten sonra: npm run db:generate-seed
 
 type SeedQuestion = { q: string; options: string[]; correct: number; explanation: string };
-export type SeedStep = { title: string; text: string; image?: string };
+export type SeedHotspot = { x: number; y: number; w: number; h: number; label: string; sim: string };
+export type SeedStep = { title: string; text: string; image?: string; hotspots?: SeedHotspot[] };
 type SeedModule = {
   slug: string;
   title: string;
@@ -32,18 +33,35 @@ LMS hesabın da BYS'den gelir. Ders kaydın onaylanınca derslerin 24 saat için
     steps: [
       {
         title: "Giriş yap",
-        text: "bys.subu.edu.tr adresine git. Kutuya sadece öğrenci numaranı yaz, şifreni gir, Giriş'e bas.",
+        text: "bys.subu.edu.tr adresine git. Kutuya sadece öğrenci numaranı yaz, şifreni gir, Giriş'e bas. İşaretli yerlere tıklayıp denemesini yapabilirsin.",
         image: "/modules/bys/01-giris.png",
+        hotspots: [
+          { x: 11.9, y: 22, w: 33.9, h: 7.1, label: "Kullanıcı adı", sim: "bys-giris" },
+          { x: 11.9, y: 33.3, w: 33.9, h: 7.1, label: "Şifre", sim: "bys-giris" },
+          { x: 11.9, y: 49, w: 33.9, h: 7.1, label: "Giriş", sim: "bys-giris" },
+        ],
       },
       {
         title: "Giremiyor musun?",
         text: "e-Devlet ile de girebilirsin. Şifreni unuttuysan \"Şifremi Unuttum\", numaranı bilmiyorsan \"Öğrenci Numara Sorgulama\" bağlantısını kullan.",
         image: "/modules/bys/02-giremiyorum.png",
+        hotspots: [
+          { x: 11.9, y: 58.1, w: 33.9, h: 7.4, label: "e-Devlet ile giriş", sim: "bys-edevlet" },
+          { x: 20, y: 84, w: 17, h: 4, label: "Şifremi unuttum", sim: "bys-sifre" },
+          { x: 16.5, y: 88.1, w: 24, h: 4, label: "Öğrenci numara sorgulama", sim: "bys-numara" },
+        ],
       },
       {
         title: "Menüyü tanı",
         text: "Sol menüden ders programına, notlarına, ders kaydına ve belgelerine ulaşırsın. İşin bitince çıkış yap.",
         image: "/modules/bys/03-menu.png",
+        hotspots: [
+          { x: 0.9, y: 59.5, w: 19, h: 4.3, label: "Ders Programı", sim: "bys-ders-programi" },
+          { x: 0.9, y: 74.1, w: 19, h: 4.3, label: "Not Dökümü", sim: "bys-not" },
+          { x: 0.9, y: 83.9, w: 19, h: 4.3, label: "Derse Yazılma", sim: "bys-ders-kaydi" },
+          { x: 0.9, y: 88.8, w: 19, h: 4.3, label: "Belge İşlemi", sim: "bys-belge" },
+          { x: 13.2, y: 26.5, w: 5, h: 4.9, label: "Çıkış", sim: "bys-cikis" },
+        ],
       },
       {
         title: "Duyuruları takip et",

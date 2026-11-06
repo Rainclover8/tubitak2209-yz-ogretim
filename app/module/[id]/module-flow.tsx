@@ -19,7 +19,8 @@ import {
 } from "lucide-react";
 import { VideoPlayer, type VideoPlayerHandle } from "@/components/video-player";
 import { StepImage } from "@/components/module-steps";
-import type { ModuleStep } from "@/lib/types";
+import type { Hotspot, ModuleStep } from "@/lib/types";
+import { HotspotImage } from "@/components/sim/hotspot-image";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, Badge, Progress } from "@/components/ui/misc";
@@ -39,7 +40,7 @@ type AnswerResult = {
 /** learn: adımlar tek tek → question → correct | wrong → (isteğe bağlı) video → question */
 type Stage = "learn" | "question" | "correct" | "wrong" | "video";
 
-type Slide = { title: string; text: string; image?: string; intro?: boolean };
+type Slide = { title: string; text: string; image?: string; hotspots?: Hotspot[]; intro?: boolean };
 
 /** Video gerçekten var mı? YouTube bağlantısı varsayılan olarak var sayılır; dosya ise HEAD ile kontrol edilir. */
 function useVideoAvailable(url: string | null) {
@@ -203,7 +204,11 @@ export function ModuleFlow({
             >
               {current.text}
             </p>
-            {current.image && <StepImage src={current.image} alt={current.title} />}
+            {current.image && (current.hotspots?.length ? (
+              <HotspotImage src={current.image} alt={current.title} hotspots={current.hotspots} />
+            ) : (
+              <StepImage src={current.image} alt={current.title} />
+            ))}
 
             <div className="flex items-center justify-between gap-2 pt-2">
               <Button variant="outline" onClick={() => goSlide(slide - 1)} disabled={slide === 0}>
