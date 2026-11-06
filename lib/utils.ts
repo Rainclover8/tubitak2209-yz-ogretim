@@ -9,5 +9,6 @@ export function formatDate(value: string | null | undefined) {
   if (!value) return "—";
   const d = new Date(value.replace(" ", "T"));
   if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" });
+  // Saat dilimi sabit: sunucu (Vercel, UTC) ve tarayıcı aynı metni üretmeli, yoksa React hidrasyon hatası verir.
+  return d.toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" });
 }

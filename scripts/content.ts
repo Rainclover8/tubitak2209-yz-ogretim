@@ -8,7 +8,7 @@ type SeedModule = {
   title: string;
   description: string;
   level: "beginner" | "intermediate" | "advanced";
-  video_url: string;
+  video_url: string | null;
   content_text: string;
   steps?: SeedStep[];
   questions: SeedQuestion[];
@@ -21,7 +21,7 @@ export const MODULES: SeedModule[] = [
     description:
       "SUBÜ BYS'ye nasıl giriş yapılır, kullanıcı adın ve ilk şifren nedir, ders kaydı, not ve belge işlemleri nereden yapılır?",
     level: "beginner",
-    video_url: "/videos/modul-1.mp4",
+    video_url: null, // YouTube (liste dışı) bağlantısı veya "/videos/dosya.mp4"
     content_text: `BYS (Bilgi Yönetim Sistemi), okuldaki resmî işlerinin yapıldığı yerdir: ders kaydı, ders programı, notlar ve belgeler.
 
 Adres: bys.subu.edu.tr
@@ -87,7 +87,7 @@ LMS hesabın da BYS'den gelir. Ders kaydın onaylanınca derslerin 24 saat için
     description:
       "lms.subu.edu.tr'ye giriş, ders materyallerine ulaşma, ödev teslim etme ve duyuruları takip etme.",
     level: "beginner",
-    video_url: "/videos/modul-2.mp4",
+    video_url: null, // YouTube (liste dışı) bağlantısı veya "/videos/dosya.mp4"
     content_text: `Uzaktan Eğitim Platformu (LMS), derslerinin çevrim içi sınıfıdır. Adresi: lms.subu.edu.tr
 
 LMS'de neler bulunur?
@@ -112,32 +112,26 @@ Sorun yaşarsan: uzem@subu.edu.tr adresine öğrenci numaranı ve sorunu yazarak
       {
         title: "lms.subu.edu.tr adresine git",
         text: "Tarayıcıya lms.subu.edu.tr yaz. Sakarya Uygulamalı Bilimler Üniversitesi Uzaktan Eğitim Platformu giriş sayfası açılır.",
-        image: "/modules/lms/01-giris-sayfasi.png",
       },
       {
         title: "Giriş yap",
         text: "Kullanıcı Adı: öğrenci numaran. Parola: BYS şifren (ilk girişte T.C. kimlik numaran). İstersen \"e-Devlet ile Giriş Yap\" düğmesini kullanabilirsin.",
-        image: "/modules/lms/02-giris-bilgileri.png",
       },
       {
         title: "Derslerini bul",
         text: "Ana sayfada bu dönem kayıtlı olduğun dersler listelenir. Bir derse tıklayarak içeriğine gir.",
-        image: "/modules/lms/03-derslerim.png",
       },
       {
         title: "Ders içeriği ve duyurular",
         text: "Ders sayfasında haftalık materyalleri, videoları ve öğretim elemanının duyurularını görürsün.",
-        image: "/modules/lms/04-ders-sayfasi.png",
       },
       {
         title: "Ödev yükle",
         text: "Ödev alanını aç, dosyanı seç ve yükle. Son teslim tarihine dikkat et.",
-        image: "/modules/lms/05-odev-yukleme.png",
       },
       {
         title: "Teslimi kontrol et",
         text: "Yükledikten sonra dosyanın listede göründüğünü ve teslim durumunun güncellendiğini kontrol et. Gerekirse dosyayı açıp doğru dosya olduğundan emin ol.",
-        image: "/modules/lms/06-teslim-onayi.png",
       },
     ],
     questions: [
@@ -167,7 +161,7 @@ Sorun yaşarsan: uzem@subu.edu.tr adresine öğrenci numaranı ve sorunu yazarak
     description:
       "Hocanın istediği formatta ödev hazırlama: Word, Excel ve PDF dosyaları, PDF'e çevirme, kâğıt ödevi tarama ve doğru gönderme.",
     level: "beginner",
-    video_url: "/videos/modul-3.mp4",
+    video_url: null, // YouTube (liste dışı) bağlantısı veya "/videos/dosya.mp4"
     content_text: `Hocalar ödevleri genellikle belirli bir formatta ister. Formatı yanlış göndermek, ödevin açılamamasına veya not kaybına yol açabilir.
 
 Sık kullanılan belge formatları:
@@ -243,7 +237,7 @@ Güvenlik: İçinde kişisel bilgi olan belgeleri tanımadığın "çevrimiçi d
     description:
       "Video ve ses ödevleri: MP4/MP3 nedir, telefonda kayıt, MOV ve M4A dosyalarını dönüştürme, boyut küçültme ve büyük dosyaları gönderme.",
     level: "beginner",
-    video_url: "/videos/modul-4.mp4",
+    video_url: null, // YouTube (liste dışı) bağlantısı veya "/videos/dosya.mp4"
     content_text: `Bazı derslerde video sunumu, röportaj veya ses kaydı ödevi istenir. Hocalar genellikle MP4 (video) ve MP3 (ses) formatı ister, çünkü her cihazda açılırlar.
 
 Formatları tanı:
@@ -332,7 +326,7 @@ Güvenlik: İçinde senin veya arkadaşlarının yüzü ve sesi olan kayıtları
     description:
       "Hocalarınıza ve idari birimlere resmî, net ve saygılı e-posta yazmanın temel kurallarını öğrenin.",
     level: "beginner",
-    video_url: "/videos/modul-5.mp4",
+    video_url: null, // YouTube (liste dışı) bağlantısı veya "/videos/dosya.mp4"
     content_text: `Kurumsal e-posta, akademik iletişimin resmî yoludur. Doğru yazılmış bir e-posta hem hızlı yanıt almanızı sağlar hem de iyi bir izlenim bırakır.
 
 Bir kurumsal e-postanın bölümleri:
@@ -375,7 +369,7 @@ Kaçınılması gerekenler:
     description:
       "6698 sayılı Kişisel Verilerin Korunması Kanunu'nun temel kavramlarını ve öğrenci olarak haklarınızı öğrenin.",
     level: "beginner",
-    video_url: "/videos/modul-6.mp4",
+    video_url: null, // YouTube (liste dışı) bağlantısı veya "/videos/dosya.mp4"
     content_text: `KVKK (6698 sayılı Kişisel Verilerin Korunması Kanunu), kişisel verilerinizin nasıl işlenebileceğini düzenler.
 
 Kişisel veri nedir?
@@ -422,7 +416,7 @@ Günlük hayatta dikkat:
     description:
       "Güçlü şifre oluşturma, iki adımlı doğrulama ve kimlik avı (phishing) e-postalarını tanıma yöntemleri.",
     level: "beginner",
-    video_url: "/videos/modul-7.mp4",
+    video_url: null, // YouTube (liste dışı) bağlantısı veya "/videos/dosya.mp4"
     content_text: `Hesaplarınızın güvenliği büyük ölçüde sizin alışkanlıklarınıza bağlıdır.
 
 Güçlü şifre nasıl olur?
@@ -470,7 +464,7 @@ Altın kural: Üniversite veya banka sizden asla e-posta ile şifre istemez.`,
     description:
       "Yapay zekâ araçlarından daha doğru ve faydalı yanıtlar almak için etkili prompt yazma tekniklerini öğrenin.",
     level: "beginner",
-    video_url: "/videos/modul-8.mp4",
+    video_url: null, // YouTube (liste dışı) bağlantısı veya "/videos/dosya.mp4"
     content_text: `Prompt, yapay zekâya verdiğiniz talimat veya sorudur. Ne kadar iyi tarif ederseniz o kadar iyi yanıt alırsınız.
 
 İyi bir promptun 4 bileşeni:
