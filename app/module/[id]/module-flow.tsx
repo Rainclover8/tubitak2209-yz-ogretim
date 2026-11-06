@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Bot, CheckCircle2, Loader2, PartyPopper, RotateCcw, ThumbsUp, XCircle } from "lucide-react";
 import { VideoPlayer, type VideoPlayerHandle } from "@/components/video-player";
+import { ModuleSteps } from "@/components/module-steps";
+import type { ModuleStep } from "@/lib/types";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, Badge } from "@/components/ui/misc";
@@ -28,7 +30,7 @@ export function ModuleFlow({
   position,
   initialQuestion,
 }: {
-  module: { id: number; title: string; description: string; content_text: string; video_url: string | null; completed: boolean };
+  module: { id: number; title: string; description: string; content_text: string; steps: ModuleStep[]; video_url: string | null; completed: boolean };
   position: { index: number; total: number };
   initialQuestion: PublicQuestion | null;
 }) {
@@ -101,6 +103,8 @@ export function ModuleFlow({
       </Card>
 
       {/* 2. Video */}
+      <ModuleSteps steps={m.steps} />
+
       <VideoPlayer ref={videoRef} url={m.video_url} title={m.title} />
 
       {/* 3. Hazırım */}

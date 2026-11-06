@@ -2,107 +2,355 @@
 // Değiştirdikten sonra: npm run db:generate-seed
 
 type SeedQuestion = { q: string; options: string[]; correct: number; explanation: string };
+export type SeedStep = { title: string; text: string; image?: string };
 type SeedModule = {
+  slug: string;
   title: string;
   description: string;
   level: "beginner" | "intermediate" | "advanced";
   video_url: string;
   content_text: string;
+  steps?: SeedStep[];
   questions: SeedQuestion[];
 };
 
 export const MODULES: SeedModule[] = [
   {
-    title: "BYS Nedir ve Nasıl Kullanılır",
+    slug: "bys",
+    title: "SUBÜ Bilgi Yönetim Sistemi (BYS)",
     description:
-      "Öğrenci Bilgi Yönetim Sistemi (BYS) üzerinden ders kaydı, not ve devamsızlık takibi gibi temel işlemleri öğrenin.",
+      "SUBÜ BYS'ye nasıl giriş yapılır, kullanıcı adın ve ilk şifren nedir, ders kaydı, not ve belge işlemleri nereden yapılır?",
     level: "beginner",
     video_url: "/videos/modul-1.mp4",
-    content_text: `Bilgi Yönetim Sistemi (BYS), üniversitedeki akademik hayatınızın dijital merkezidir.
+    content_text: `Bilgi Yönetim Sistemi (BYS), Sakarya Uygulamalı Bilimler Üniversitesi'nde (SUBÜ) akademik hayatının dijital merkezidir. Adresi: bys.subu.edu.tr
 
-BYS ile neler yapabilirsiniz?
-• Dönem başında ders kaydı (ders seçimi) yapmak ve danışman onayını takip etmek
-• Ara sınav, final ve bütünleme notlarınızı görmek
-• Transkript ve öğrenci belgesi almak
-• Devamsızlık durumunuzu kontrol etmek
-• Kişisel ve iletişim bilgilerinizi güncellemek
+BYS'de neler yaparsın?
+• Dönem başında derse yazılma (ders kaydı) ve danışman onayını takip etme
+• Ara sınav, final ve bütünleme notlarını görme
+• Transkript ve öğrenci belgesi alma
+• Kişisel ve iletişim bilgilerini güncelleme
 
-Giriş yaparken dikkat:
-1. Yalnızca üniversitenin resmî adresinden (edu.tr uzantılı) giriş yapın.
-2. Kullanıcı adınız genellikle öğrenci numaranızdır.
-3. İlk girişte size verilen geçici şifreyi mutlaka değiştirin.
-4. Ortak bilgisayarlarda işiniz bitince "Çıkış" yapmayı unutmayın.
+Önemli: Uzaktan Eğitim Platformu (LMS) hesabın da BYS'den gelir. BYS'de ders kaydın ve danışman onayın tamamlandıktan sonra derslerin en geç 24 saat içinde LMS'ye aktarılır.
 
-İpucu: Ders kaydı tarihleri akademik takvimde ilan edilir; son güne bırakmayın, sistem yoğunluğu yaşanabilir.`,
+Dikkat:
+• Yalnızca subu.edu.tr uzantılı resmî adreslerden giriş yap.
+• İlk girişten sonra şifreni kendine özel, güçlü bir şifreyle değiştir.
+• Ortak bilgisayarlarda işin bitince mutlaka "Çıkış" yap.`,
+    steps: [
+      {
+        title: "Öğrenci numaranı öğren",
+        text: "Öğrenci numaranı bilmiyorsan ogrencisorgula.bys.subu.edu.tr/OgrenciNumarasi/Index adresine T.C. kimlik numaranı yazarak öğrenebilirsin. Öğrenci numaran aynı zamanda kullanıcı adındır.",
+        image: "/modules/bys/01-numara-sorgula.png",
+      },
+      {
+        title: "bys.subu.edu.tr adresine git",
+        text: "Tarayıcının adres çubuğuna bys.subu.edu.tr yaz. Adresin subu.edu.tr ile bittiğinden emin ol.",
+        image: "/modules/bys/02-giris-sayfasi.png",
+      },
+      {
+        title: "Kullanıcı adı ve şifreni gir",
+        text: "Kullanıcı Adı: öğrenci numaran (noktasız). İlk girişte şifre: T.C. kimlik numaran. Kişisel e-posta adresinle veya T.C. kimlik numaranı kullanıcı adı olarak yazarak giriş yapılamaz.",
+        image: "/modules/bys/03-kullanici-adi-sifre.png",
+      },
+      {
+        title: "Ana sayfayı tanı",
+        text: "Giriş yaptıktan sonra menüden ders kaydı, not görüntüleme ve belge işlemlerine ulaşabilirsin.",
+        image: "/modules/bys/04-ana-sayfa.png",
+      },
+      {
+        title: "Ders kaydı ve danışman onayı",
+        text: "Ders kaydı tarihleri akademik takvimde ilan edilir. Derslerini seç, kaydet ve danışman onayını takip et. Son güne bırakma.",
+        image: "/modules/bys/05-ders-kaydi.png",
+      },
+      {
+        title: "Notlarını ve belgelerini görüntüle",
+        text: "Sınav notlarını, transkriptini ve öğrenci belgeni BYS'den görüntüleyebilir ve indirebilirsin.",
+        image: "/modules/bys/06-notlar.png",
+      },
+    ],
     questions: [
       {
-        q: "Aşağıdakilerden hangisi BYS üzerinden yapılabilecek bir işlem DEĞİLDİR?",
-        options: ["Ders kaydı yapmak", "Sınav notlarını görmek", "Transkript almak", "Ders videolarını izlemek ve ödev yüklemek"],
-        correct: 3,
-        explanation: "Ders videoları ve ödev yükleme genellikle LMS (Öğrenme Yönetim Sistemi) üzerinden yapılır; BYS ise kayıt, not ve belge işlemleri içindir.",
-      },
-      {
-        q: "BYS'ye ilk kez giriş yaptığınızda yapmanız gereken en önemli güvenlik adımı nedir?",
-        options: ["Profil fotoğrafı yüklemek", "Geçici şifreyi değiştirmek", "Tüm dersleri seçmek", "Tarayıcıya şifreyi kaydetmek"],
-        correct: 1,
-        explanation: "Geçici şifreler başkaları tarafından bilinebilir. İlk girişte güçlü ve size özel bir şifre belirlemelisiniz.",
-      },
-      {
-        q: "Okul kütüphanesindeki ortak bilgisayardan BYS'ye girdiniz. İşiniz bitince ne yapmalısınız?",
-        options: ["Sekmeyi kapatmak yeterlidir", "Bilgisayarı kapatmadan bırakmak", "Sistemden 'Çıkış' yapmak", "Şifreyi tarayıcıya kaydetmek"],
+        q: "SUBÜ BYS'ye ilk kez giriş yaparken kullanıcı adı olarak ne yazılır?",
+        options: ["Kişisel e-posta adresi", "T.C. kimlik numarası", "Öğrenci numarası (noktasız)", "Ad ve soyad"],
         correct: 2,
-        explanation: "Sekmeyi kapatmak oturumu sonlandırmayabilir. Ortak bilgisayarlarda her zaman 'Çıkış' butonunu kullanın.",
+        explanation: "Kullanıcı adın öğrenci numarandır ve noktasız yazılır. Kişisel e-posta veya T.C. kimlik numarasıyla kullanıcı adı olarak giriş yapılamaz.",
+      },
+      {
+        q: "Öğrenci numaranı bilmiyorsan ne yaparsın?",
+        options: [
+          "Rastgele bir numara denerim",
+          "SUBÜ'nün öğrenci numarası sorgulama sayfasından T.C. kimlik numaramla öğrenirim",
+          "Sosyal medyadan sorarım",
+          "Giriş yapmaktan vazgeçerim",
+        ],
+        correct: 1,
+        explanation: "ogrencisorgula.bys.subu.edu.tr adresindeki sorgulama sayfasına T.C. kimlik numaranı yazarak öğrenci numaranı öğrenebilirsin.",
+      },
+      {
+        q: "BYS'de ders kaydın onaylandı ama dersin LMS'de görünmüyor. En olası açıklama nedir?",
+        options: [
+          "Ders iptal edilmiştir",
+          "Bilgiler LMS'ye en geç 24 saat içinde aktarılır; biraz beklemek gerekir",
+          "LMS hesabını yeniden açmalısın",
+          "Başka bir öğrencinin hesabıyla girmelisin",
+        ],
+        correct: 1,
+        explanation: "Derse yazılma ve danışman onayı tamamlandıktan sonra bilgiler en geç 24 saat içinde Uzaktan Eğitim Platformu'na (LMS) senkronize edilir.",
       },
     ],
   },
   {
-    title: "LMS Üzerinden Ders Takibi",
+    slug: "lms",
+    title: "SUBÜ Uzaktan Eğitim Platformu (LMS)",
     description:
-      "Öğrenme Yönetim Sistemi (LMS) ile ders materyallerine ulaşma, ödev teslim etme ve duyuruları takip etme.",
+      "lms.subu.edu.tr'ye giriş, ders materyallerine ulaşma, ödev teslim etme ve duyuruları takip etme.",
     level: "beginner",
     video_url: "/videos/modul-2.mp4",
-    content_text: `Öğrenme Yönetim Sistemi (LMS), derslerinizin çevrim içi sınıfıdır. Moodle, Canvas veya ALMS gibi sistemler bu gruba girer.
+    content_text: `Uzaktan Eğitim Platformu (LMS), derslerinin çevrim içi sınıfıdır. Adresi: lms.subu.edu.tr
 
 LMS'de neler bulunur?
 • Ders notları, sunumlar ve videolar
 • Ödev teslim alanları (son teslim tarihli)
-• Çevrim içi sınavlar ve quizler
-• Duyurular ve forum/tartışma alanları
-• Canlı ders bağlantıları
+• Çevrim içi sınavlar
+• Duyurular ve canlı ders bağlantıları
+
+Giriş bilgilerin BYS'den gelir:
+• Kullanıcı adı: öğrenci numaran (noktasız)
+• İlk girişte şifre: T.C. kimlik numaran
+• Ya da "e-Devlet ile Giriş Yap" düğmesini kullanabilirsin.
+• Şifreni unutursan giriş sayfasındaki "Parolamı Unuttum" bağlantısını kullan.
+
+Sorun yaşarsan: uzem@subu.edu.tr adresine öğrenci numaranı ve sorunu yazarak Uzaktan Eğitim Merkezi'ne (UZEM) ulaşabilirsin.
 
 İyi bir LMS kullanıcısı olmak için:
-1. Duyuruları ve bildirimleri düzenli kontrol edin (haftada en az 2–3 kez).
-2. Ödevleri son dakikaya bırakmayın; yükleme sırasında sorun çıkabilir.
-3. Dosya adlarını anlamlı verin: "OgrenciNo_AdSoyad_Odev1.pdf"
-4. Yükledikten sonra dosyanın gerçekten yüklendiğini (teslim onayını) kontrol edin.
-5. Takvim özelliğini kullanarak tüm teslim tarihlerini tek yerden görün.`,
+1. Duyuruları haftada en az 2–3 kez kontrol et.
+2. Ödevleri son dakikaya bırakma; yükleme sırasında sorun çıkabilir.
+3. Yükledikten sonra teslim onayını kontrol et.`,
+    steps: [
+      {
+        title: "lms.subu.edu.tr adresine git",
+        text: "Tarayıcıya lms.subu.edu.tr yaz. Sakarya Uygulamalı Bilimler Üniversitesi Uzaktan Eğitim Platformu giriş sayfası açılır.",
+        image: "/modules/lms/01-giris-sayfasi.png",
+      },
+      {
+        title: "Giriş yap",
+        text: "Kullanıcı Adı: öğrenci numaran. Parola: BYS şifren (ilk girişte T.C. kimlik numaran). İstersen \"e-Devlet ile Giriş Yap\" düğmesini kullanabilirsin.",
+        image: "/modules/lms/02-giris-bilgileri.png",
+      },
+      {
+        title: "Derslerini bul",
+        text: "Ana sayfada bu dönem kayıtlı olduğun dersler listelenir. Bir derse tıklayarak içeriğine gir.",
+        image: "/modules/lms/03-derslerim.png",
+      },
+      {
+        title: "Ders içeriği ve duyurular",
+        text: "Ders sayfasında haftalık materyalleri, videoları ve öğretim elemanının duyurularını görürsün.",
+        image: "/modules/lms/04-ders-sayfasi.png",
+      },
+      {
+        title: "Ödev yükle",
+        text: "Ödev alanını aç, dosyanı seç ve yükle. Son teslim tarihine dikkat et.",
+        image: "/modules/lms/05-odev-yukleme.png",
+      },
+      {
+        title: "Teslimi kontrol et",
+        text: "Yükledikten sonra dosyanın listede göründüğünü ve teslim durumunun güncellendiğini kontrol et. Gerekirse dosyayı açıp doğru dosya olduğundan emin ol.",
+        image: "/modules/lms/06-teslim-onayi.png",
+      },
+    ],
     questions: [
       {
-        q: "LMS'ye ödev yükledikten sonra ilk yapmanız gereken nedir?",
-        options: ["Hemen çıkış yapmak", "Teslim onayını / yüklenen dosyayı kontrol etmek", "Hocaya e-posta ile tekrar göndermek", "Dosyayı bilgisayardan silmek"],
+        q: "SUBÜ LMS'ye ilk kez giriş yapan bir öğrenci şifre olarak ne kullanır?",
+        options: ["Öğrenci numarasını", "T.C. kimlik numarasını", "Doğum tarihini", "Kişisel e-posta şifresini"],
         correct: 1,
-        explanation: "Yükleme bazen yarım kalabilir. Teslim onayını ve dosyanın açıldığını kontrol etmek ödevin gerçekten teslim edildiğini garanti eder.",
+        explanation: "İlk girişte kullanıcı adı öğrenci numarası, şifre T.C. kimlik numarasıdır. Alternatif olarak e-Devlet ile de giriş yapılabilir.",
       },
       {
-        q: "Aşağıdaki dosya adlarından hangisi ödev teslimi için en uygundur?",
-        options: ["odev.pdf", "son_son_GERCEKSON.pdf", "2512345_AyseKara_Odev1.pdf", "belge1.pdf"],
-        correct: 2,
-        explanation: "Öğrenci numarası, ad-soyad ve ödev adını içeren dosya adı hocanızın ödevi kolayca tanımasını sağlar.",
+        q: "LMS'ye ödev yükledikten sonra ilk yapman gereken nedir?",
+        options: ["Hemen çıkış yapmak", "Teslim onayını / yüklenen dosyayı kontrol etmek", "Dosyayı bilgisayardan silmek", "Hocaya aynı dosyayı WhatsApp'tan atmak"],
+        correct: 1,
+        explanation: "Yükleme bazen yarım kalabilir. Teslim durumunu ve dosyanın doğru olduğunu kontrol etmek ödevin gerçekten teslim edildiğini garanti eder.",
       },
       {
-        q: "Tüm derslerinizin ödev teslim tarihlerini tek bir yerden görmek için LMS'nin hangi özelliğini kullanırsınız?",
-        options: ["Forum", "Takvim", "Profil", "Mesajlar"],
+        q: "LMS'ye giriş yapamıyorsun ve şifre sıfırlama da işe yaramadı. Kime başvurursun?",
+        options: ["Sınıf arkadaşına şifresini sorarım", "uzem@subu.edu.tr adresine öğrenci numaramla yazarım", "Yeni bir hesap açarım", "Hiçbir şey yapmam"],
         correct: 1,
-        explanation: "LMS takvimi tüm derslerdeki teslim tarihlerini ve etkinlikleri tek ekranda gösterir.",
+        explanation: "LMS ile ilgili destek için Uzaktan Eğitim Merkezi'ne (UZEM) uzem@subu.edu.tr adresinden ulaşabilirsin.",
       },
     ],
   },
   {
+    slug: "odev-belgeleri",
+    title: "Ödev Belgeleri: Word, Excel ve PDF",
+    description:
+      "Hocanın istediği formatta ödev hazırlama: Word, Excel ve PDF dosyaları, PDF'e çevirme, kâğıt ödevi tarama ve doğru gönderme.",
+    level: "beginner",
+    video_url: "/videos/modul-3.mp4",
+    content_text: `Hocalar ödevleri genellikle belirli bir formatta ister. Formatı yanlış göndermek, ödevin açılamamasına veya not kaybına yol açabilir.
+
+Sık kullanılan belge formatları:
+• .docx → Word belgesi (düzenlenebilir metin)
+• .xlsx → Excel çalışma kitabı (tablo, formül, grafik)
+• .pptx → PowerPoint sunusu
+• .pdf → Her cihazda aynı görünen, düzenlenmeye kapalı belge
+
+Hangi formatı göndermeliyim?
+• Hoca hangi formatı istediyse onu gönder. İstenmediyse metin ödevlerinde PDF en güvenlisidir: sayfa düzeni, yazı tipi ve resimler bozulmaz.
+• Excel ödevlerinde formüllerin görülmesi gerekiyorsa .xlsx gönder; PDF'te formüller görünmez.
+
+Dosyanın uzantısını göremiyorsan:
+• Windows: Dosya Gezgini → Görünüm → "Dosya adı uzantıları" kutusunu işaretle.
+• Mac: Finder → Ayarlar → İleri Düzey → "Tüm dosya adı uzantılarını göster".
+
+Güvenlik: İçinde kişisel bilgi olan belgeleri tanımadığın "çevrimiçi dönüştürücü" sitelere yükleme. Word, Excel ve Google Dokümanlar zaten PDF'e çevirebilir.`,
+    steps: [
+      {
+        title: "Word belgesini PDF'e çevir (bilgisayar)",
+        text: "Word'de Dosya → Farklı Kaydet → Kayıt türü: PDF (*.pdf) → Kaydet. Mac'te Dosya → Farklı Kaydet → Dosya Biçimi: PDF.",
+      },
+      {
+        title: "Excel'i PDF'e çevir",
+        text: "Excel'de önce Sayfa Düzeni'nden yönlendirmeyi (Dikey/Yatay) ayarla, sonra Dosya → Farklı Kaydet → PDF. Tablo sayfaya sığmıyorsa Ölçeklendirme: \"Sayfayı Tek Sayfaya Sığdır\".",
+      },
+      {
+        title: "Google Dokümanlar / E-Tablolar ile",
+        text: "Dosya → İndir → PDF Belgesi (.pdf). Word formatında isteniyorsa: Dosya → İndir → Microsoft Word (.docx).",
+      },
+      {
+        title: "Telefonda PDF yapma",
+        text: "Word/Excel mobil uygulamasında Paylaş veya Dışa Aktar → PDF seç. iPhone'da herhangi bir belgeyi açıp Paylaş → Yazdır → önizlemeyi iki parmakla büyüterek de PDF oluşturabilirsin.",
+      },
+      {
+        title: "Kâğıt ödevi tara",
+        text: "El yazısı ödevi fotoğraf yerine tarayarak PDF yap: Android'de Google Drive → + → Tara; iPhone'da Dosyalar veya Notlar uygulaması → Belgeleri Tara. Sayfaları sırayla tarayıp tek PDF olarak kaydet.",
+      },
+      {
+        title: "Dosyayı doğru adlandır ve gönder",
+        text: "Örnek ad: 2512345_AyseKara_BIL101_Odev1.pdf. LMS'deki ödev alanına yükle ve teslim onayını kontrol et. E-postayla göndermen istendiyse dosyayı ek olarak ekle, konu satırına ders kodunu ve ödev adını yaz.",
+      },
+    ],
+    questions: [
+      {
+        q: "Hoca format belirtmeden 'ödevi gönderin' dedi; ödev biçimlendirilmiş bir metin. En güvenli seçenek hangisi?",
+        options: ["Ekran görüntüsü olarak göndermek", "PDF olarak göndermek", "Metni e-postanın içine yapıştırmak", "Fotoğrafını çekip göndermek"],
+        correct: 1,
+        explanation: "PDF her cihazda aynı görünür; yazı tipi, sayfa düzeni ve resimler bozulmaz.",
+      },
+      {
+        q: "Excel ödevinde hocanın yazdığın formülleri görmesi gerekiyor. Hangi formatta göndermelisin?",
+        options: [".pdf", ".xlsx", ".jpg", ".txt"],
+        correct: 1,
+        explanation: "PDF'e çevrilince formüller kaybolur, yalnızca sonuçlar görünür. Formüllerin görünmesi için Excel dosyasını (.xlsx) gönder.",
+      },
+      {
+        q: "El yazısıyla hazırladığın 4 sayfalık ödevi göndermen gerekiyor. En uygun yöntem hangisi?",
+        options: [
+          "4 ayrı fotoğraf çekip WhatsApp'tan göndermek",
+          "Telefonun tarama özelliğiyle sayfaları tek bir PDF yapıp LMS'ye yüklemek",
+          "Sayfaları okula götürüp kapının altından atmak",
+          "Bir çevrimiçi siteye yükleyip bağlantısını göndermek",
+        ],
+        correct: 1,
+        explanation: "Google Drive (Tara) veya iPhone Dosyalar/Notlar (Belgeleri Tara) ile sayfaları düzgün, okunaklı tek bir PDF hâline getirebilirsin.",
+      },
+    ],
+  },
+  {
+    slug: "odev-medya",
+    title: "Ödev Medyası: Video ve Ses (MP4, MP3)",
+    description:
+      "Video ve ses ödevleri: MP4/MP3 nedir, telefonda kayıt, MOV ve M4A dosyalarını dönüştürme, boyut küçültme ve büyük dosyaları gönderme.",
+    level: "beginner",
+    video_url: "/videos/modul-4.mp4",
+    content_text: `Bazı derslerde video sunumu, röportaj veya ses kaydı ödevi istenir. Hocalar genellikle MP4 (video) ve MP3 (ses) formatı ister, çünkü her cihazda açılırlar.
+
+Formatları tanı:
+• .mp4 → En yaygın video formatı
+• .mov → iPhone'un video formatı (bazı bilgisayarlarda açılmayabilir)
+• .mp3 → En yaygın ses formatı
+• .m4a → iPhone Ses Kayıtları uygulamasının formatı
+• .wav → Sıkıştırılmamış ses (çok büyük dosya)
+
+Kayıt ipuçları:
+• Videoyu telefonu yatay tutarak, sessiz ve aydınlık bir ortamda çek.
+• 1080p çözünürlük ödevler için yeterlidir; 4K dosyayı gereksiz büyütür.
+• iPhone'da Ayarlar → Kamera → Formatlar → "En Uyumlu" seçilirse videolar her yerde daha kolay açılır.
+
+Dönüştürme ve küçültme için ücretsiz, güvenilir programlar:
+• VLC Media Player (videolan.org): Video ve ses dönüştürme
+• HandBrake (handbrake.fr): Videoyu MP4'e çevirme ve küçültme
+• Audacity (audacityteam.org): Ses düzenleme ve MP3 olarak dışa aktarma
+
+Güvenlik: İçinde senin veya arkadaşlarının yüzü ve sesi olan kayıtları tanımadığın çevrimiçi dönüştürücü sitelere yükleme; bunlar kişisel veridir (KVKK).`,
+    steps: [
+      {
+        title: "MOV videoyu MP4'e çevir (HandBrake)",
+        text: "HandBrake'i aç → videoyu sürükle → Ön Ayar (Preset): \"Fast 1080p30\" (daha küçük dosya için \"Fast 720p30\") → Biçim: MP4 → Başlat (Start Encode).",
+      },
+      {
+        title: "VLC ile dönüştür",
+        text: "VLC'de Medya → Dönüştür/Kaydet → dosyayı ekle → Dönüştür → Profil: \"Video - H.264 + MP3 (MP4)\" veya ses için \"Audio - MP3\" → hedef dosya adını .mp4/.mp3 ile bitir → Başlat.",
+      },
+      {
+        title: "Ses kaydını MP3 yap (Audacity)",
+        text: "Audacity'de Dosya → Aç → kaydı seç → Dosya → Dışa Aktar → MP3 olarak dışa aktar. Konuşma kayıtları için 128 kbps yeterlidir.",
+      },
+      {
+        title: "Dosya çok büyükse küçült",
+        text: "LMS'nin veya e-postanın dosya sınırını aşıyorsa videoyu HandBrake ile 720p'ye düşür. 5 dakikalık 720p bir video genellikle birkaç on MB olur.",
+      },
+      {
+        title: "Büyük dosyayı bağlantıyla gönder",
+        text: "Hoca izin veriyorsa dosyayı Google Drive veya OneDrive'a yükle → Paylaş → \"Bağlantıya sahip olan herkes görüntüleyebilir\" → bağlantıyı kopyalayıp ödev alanına veya e-postaya yapıştır. Göndermeden önce bağlantıyı gizli pencerede açıp çalıştığını kontrol et.",
+      },
+      {
+        title: "Göndermeden önce kontrol et",
+        text: "Dosyayı baştan sona oynat: ses var mı, görüntü düz mü, süre doğru mu? Dosya adını düzenle: 2512345_AyseKara_ILT102_VideoOdev.mp4",
+      },
+    ],
+    questions: [
+      {
+        q: "iPhone'la çektiğin .mov videoyu hoca MP4 olarak istiyor. Ne yaparsın?",
+        options: [
+          "Dosyanın adındaki .mov'u .mp4 olarak değiştiririm",
+          "HandBrake veya VLC ile MP4'e dönüştürürüm",
+          "Videoyu ekran kaydıyla tekrar çekerim",
+          "Hocaya MOV'un aynı şey olduğunu söylerim",
+        ],
+        correct: 1,
+        explanation: "Uzantıyı elle değiştirmek dosyayı dönüştürmez. HandBrake veya VLC gibi bir programla gerçekten MP4'e çevirmelisin.",
+      },
+      {
+        q: "Video ödevin LMS'nin dosya boyutu sınırını aşıyor. En uygun çözüm hangisi?",
+        options: [
+          "Videoyu 3 parçaya bölüp 3 ayrı ödev olarak yüklemek",
+          "Videoyu HandBrake ile 720p'ye düşürüp küçültmek",
+          "Ödevi teslim etmemek",
+          "Videoyu WhatsApp'tan hocaya göndermek",
+        ],
+        correct: 1,
+        explanation: "Çözünürlüğü 720p'ye düşürmek kaliteyi ödev için yeterli tutarken dosyayı çok küçültür. Hâlâ büyükse, hoca izin veriyorsa Drive/OneDrive bağlantısı paylaşılabilir.",
+      },
+      {
+        q: "Arkadaşlarınla çektiğin röportaj videosunu dönüştürmek için hangisi daha güvenlidir?",
+        options: [
+          "Arama motorunda çıkan ilk çevrimiçi dönüştürücü siteye yüklemek",
+          "Bilgisayarına kurduğun VLC veya HandBrake gibi güvenilir bir programı kullanmak",
+          "Videoyu sosyal medyaya yükleyip oradan indirmek",
+          "Bir yabancıdan dönüştürmesini istemek",
+        ],
+        correct: 1,
+        explanation: "Videoda yüzler ve sesler var; bunlar kişisel veridir. Kendi bilgisayarında çalışan güvenilir programlar veriyi kimseye göndermez.",
+      },
+    ],
+  },
+  {
+    slug: "eposta",
     title: "Kurumsal E-posta Yazma Kuralları",
     description:
       "Hocalarınıza ve idari birimlere resmî, net ve saygılı e-posta yazmanın temel kurallarını öğrenin.",
     level: "beginner",
-    video_url: "/videos/modul-3.mp4",
+    video_url: "/videos/modul-5.mp4",
     content_text: `Kurumsal e-posta, akademik iletişimin resmî yoludur. Doğru yazılmış bir e-posta hem hızlı yanıt almanızı sağlar hem de iyi bir izlenim bırakır.
 
 Bir kurumsal e-postanın bölümleri:
@@ -140,11 +388,12 @@ Kaçınılması gerekenler:
     ],
   },
   {
+    slug: "kvkk",
     title: "KVKK — Kişisel Verilerimi Koruyorum",
     description:
       "6698 sayılı Kişisel Verilerin Korunması Kanunu'nun temel kavramlarını ve öğrenci olarak haklarınızı öğrenin.",
     level: "beginner",
-    video_url: "/videos/modul-4.mp4",
+    video_url: "/videos/modul-6.mp4",
     content_text: `KVKK (6698 sayılı Kişisel Verilerin Korunması Kanunu), kişisel verilerinizin nasıl işlenebileceğini düzenler.
 
 Kişisel veri nedir?
@@ -186,11 +435,12 @@ Günlük hayatta dikkat:
     ],
   },
   {
+    slug: "guvenlik",
     title: "Dijital Güvenlik — Şifre ve Kimlik Avı",
     description:
       "Güçlü şifre oluşturma, iki adımlı doğrulama ve kimlik avı (phishing) e-postalarını tanıma yöntemleri.",
     level: "beginner",
-    video_url: "/videos/modul-5.mp4",
+    video_url: "/videos/modul-7.mp4",
     content_text: `Hesaplarınızın güvenliği büyük ölçüde sizin alışkanlıklarınıza bağlıdır.
 
 Güçlü şifre nasıl olur?
@@ -233,11 +483,12 @@ Altın kural: Üniversite veya banka sizden asla e-posta ile şifre istemez.`,
     ],
   },
   {
+    slug: "yapay-zeka",
     title: "Yapay Zekâya Nasıl Soru Sorulur (Prompt Yazma)",
     description:
       "Yapay zekâ araçlarından daha doğru ve faydalı yanıtlar almak için etkili prompt yazma tekniklerini öğrenin.",
     level: "beginner",
-    video_url: "/videos/modul-6.mp4",
+    video_url: "/videos/modul-8.mp4",
     content_text: `Prompt, yapay zekâya verdiğiniz talimat veya sorudur. Ne kadar iyi tarif ederseniz o kadar iyi yanıt alırsınız.
 
 İyi bir promptun 4 bileşeni:

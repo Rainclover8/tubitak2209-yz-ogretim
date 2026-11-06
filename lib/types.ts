@@ -12,8 +12,12 @@ export type Profile = {
   created_at: string;
 };
 
+export type ModuleStep = { title: string; text: string; image?: string };
+
 export type ModuleRow = {
   id: number;
+  slug: string | null;
+  steps: ModuleStep[] | null;
   title: string;
   description: string;
   level: Level;

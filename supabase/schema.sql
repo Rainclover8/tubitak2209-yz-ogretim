@@ -83,13 +83,18 @@ create trigger on_auth_user_created
 -- ---------------------------------------------------------------------
 create table if not exists public.modules (
   id           bigint generated always as identity primary key,
+  slug         text unique,
   title        text not null,
   description  text not null,
   level        text not null check (level in ('beginner', 'intermediate', 'advanced')),
   order_index  integer not null,
   video_url    text,
-  content_text text not null
+  content_text text not null,
+  steps        jsonb not null default '[]'::jsonb  -- [{title, text, image?}]
 );
+-- Eski kurulumlar için (002 migration ile aynı)
+alter table public.modules add column if not exists slug text;
+alter table public.modules add column if not exists steps jsonb not null default '[]'::jsonb;
 
 create table if not exists public.questions (
   id             bigint generated always as identity primary key,

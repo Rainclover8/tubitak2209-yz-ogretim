@@ -27,6 +27,7 @@ export default async function ModulePage({ params }: { params: { id: string } })
           title: mod.title,
           description: mod.description,
           content_text: mod.content_text,
+          steps: mod.steps ?? [],
           video_url: mod.video_url,
           completed: mod.status === "completed",
         }}

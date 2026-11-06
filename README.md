@@ -130,18 +130,44 @@ Kayıt → E-posta doğrulama → Ön Test (15 soru) → Seviye → Panel → Mo
 - **Prompt alıştırması:** Netlik, bağlam, amaç ve genel puan (1–10) + Türkçe geri bildirim (`/api/ai/analyze-prompt`).
 - **Öğretmen paneli:** Öğrenci listesi, ön/son test, gelişim yüzdesi, modül ilerlemesi, prompt geçmişi, CSV (`;` ayraçlı, Türkçe Excel uyumlu).
 
+## Ekran görüntüleri (BYS ve LMS modülleri)
+
+Modüllerdeki "Adım adım" bölümü bu dosyaları gösterir. Dosya yoksa "Ekran görüntüsü eklenecek" kutusu görünür.
+**Ad, öğrenci numarası, notlar, T.C. kimlik no gibi kişisel bilgileri göndermeden önce karartın.** PNG veya JPG; adlar tam olarak şöyle olmalı (JPG ise uzantıyı `content.ts`'te de değiştirin):
+
+```
+public/modules/bys/01-numara-sorgula.png     Öğrenci numarası sorgulama sayfası
+public/modules/bys/02-giris-sayfasi.png      bys.subu.edu.tr giriş ekranı (boş)
+public/modules/bys/03-kullanici-adi-sifre.png Kullanıcı adı/şifre alanları (şifre görünmesin)
+public/modules/bys/04-ana-sayfa.png          Giriş sonrası ana sayfa / menü
+public/modules/bys/05-ders-kaydi.png         Ders kaydı ekranı
+public/modules/bys/06-notlar.png             Not / transkript ekranı
+public/modules/lms/01-giris-sayfasi.png      lms.subu.edu.tr giriş ekranı
+public/modules/lms/02-giris-bilgileri.png    Kullanıcı adı/parola + e-Devlet düğmesi
+public/modules/lms/03-derslerim.png          Ders listesi
+public/modules/lms/04-ders-sayfasi.png       Bir dersin içerik sayfası
+public/modules/lms/05-odev-yukleme.png       Ödev yükleme ekranı
+public/modules/lms/06-teslim-onayi.png       Teslim edildi görünümü
+```
+
 ## Videolar
 
-İki seçenek (`modules.video_url` alanı):
+`modules.video_url` alanı. Sıra: 1 BYS, 2 LMS, 3 Ödev belgeleri, 4 Ödev medyası, 5 E-posta, 6 KVKK, 7 Dijital güvenlik, 8 Yapay zekâ.
 
 - **YouTube (önerilen — Vercel için):** Videoları YouTube'a **liste dışı (unlisted)** yükleyip bağlantıyı Supabase **Table Editor → modules → video_url** alanına yapıştırın. Çerezsiz `youtube-nocookie.com` ile gösterilir.
-- **Dosya:** `public/videos/modul-1.mp4` … `modul-6.mp4`. Git deposuna girer; GitHub'da dosya başına 100 MB sınırı vardır.
+- **Dosya:** `public/videos/modul-1.mp4` … `modul-8.mp4`. Git deposuna girer; GitHub'da dosya başına 100 MB sınırı vardır.
 
 Video yoksa sayfada "video henüz eklenmedi" uyarısı görünür; modül yine çalışır.
 
 ## İçerik değiştirme
 
-Modül metinleri ve sorular `scripts/content.ts` içinde. Değiştirdikten sonra `npm run db:generate-seed` ile `supabase/seed.sql` yeniden üretilir. (Seed yalnızca boş veritabanına yükler; mevcut modülleri Supabase **Table Editor**'dan da düzenleyebilirsiniz.) Ön/son test soruları `lib/tests.ts` içinde.
+Modül metinleri, adımlar ve sorular `scripts/content.ts` içinde. Değiştirdikten sonra:
+
+```bash
+npm run db:sync-content
+```
+
+Bu komut Supabase'deki modülleri günceller (öğrenci ilerlemesi korunur) — ilk kez kullanmadan önce Supabase SQL Editor'da `supabase/migrations/002_module_steps.sql` dosyasını bir kez çalıştırın. Ön/son test soruları `lib/tests.ts` içinde.
 
 ## Sorun giderme
 

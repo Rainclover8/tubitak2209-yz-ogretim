@@ -18,7 +18,7 @@ const lines: string[] = [
 ];
 MODULES.forEach((m, i) => {
   lines.push(
-    `  insert into public.modules (title, description, level, order_index, video_url, content_text) values (${q(m.title)}, ${q(m.description)}, ${q(m.level)}, ${i + 1}, ${q(m.video_url)}, ${q(m.content_text)}) returning id into m_id;`
+    `  insert into public.modules (slug, title, description, level, order_index, video_url, content_text, steps) values (${q(m.slug)}, ${q(m.title)}, ${q(m.description)}, ${q(m.level)}, ${i + 1}, ${q(m.video_url)}, ${q(m.content_text)}, ${q(JSON.stringify(m.steps ?? []))}::jsonb) returning id into m_id;`
   );
   for (const x of m.questions) {
     lines.push(
