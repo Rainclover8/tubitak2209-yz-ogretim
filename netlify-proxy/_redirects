@@ -1,0 +1,2 @@
+# Tüm istekleri Vercel'deki asıl siteye ilet (200 = vekil; adres çubuğu netlify.app kalır)
+/*  https://tubitak2209-yz-ogretim.vercel.app/:splat  200!
