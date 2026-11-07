@@ -38,8 +38,12 @@ export async function middleware(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   if (!user && PROTECTED.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
-    // Göreli yönlendirme: vekil (Netlify) arkasında da kullanıcının adresinde kalır.
-    return new NextResponse(null, { status: 307, headers: { Location: "/login" } });
+    // Next.js middleware'de aynı sitedeki yönlendirmeyi kendisi göreli "Location: /login" yapar;
+    // bu yüzden vekil (Netlify) arkasında da kullanıcı kendi adresinde kalır.
+    const login = request.nextUrl.clone();
+    login.pathname = "/login";
+    login.search = "";
+    return NextResponse.redirect(login);
   }
   return response;
 }
