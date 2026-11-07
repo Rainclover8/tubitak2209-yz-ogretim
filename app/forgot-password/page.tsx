@@ -9,6 +9,7 @@ import { requestPasswordReset, type FormState } from "@/app/auth/actions";
 import { AuthShell } from "@/components/auth-shell";
 import { FormMessage, SubmitButton } from "@/components/form-bits";
 import { Alert, Input, Label } from "@/components/ui/misc";
+import { SchoolEmailInput } from "@/components/school-email-input";
 
 function LinkError() {
   const params = useSearchParams();
@@ -33,8 +34,8 @@ export default function ForgotPasswordPage() {
       ) : (
         <form action={action} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="email">E-posta</Label>
-            <Input id="email" name="email" type="email" autoComplete="email" required />
+            <Label htmlFor="email">Okul e-postası</Label>
+            <SchoolEmailInput />
           </div>
           <FormMessage state={state} />
           <SubmitButton pendingText="Gönderiliyor...">

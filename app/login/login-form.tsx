@@ -5,6 +5,7 @@ import { LogIn, MailCheck } from "lucide-react";
 import { signIn, resendConfirmation, type FormState } from "@/app/auth/actions";
 import { FormMessage, SubmitButton } from "@/components/form-bits";
 import { Input, Label } from "@/components/ui/misc";
+import { SchoolEmailInput } from "@/components/school-email-input";
 
 export function LoginForm() {
   const [state, action] = useFormState<FormState, FormData>(signIn, null);
@@ -14,16 +15,8 @@ export function LoginForm() {
     <div className="space-y-4">
       <form action={action} className="space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="email">E-posta</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            defaultValue={state?.email}
-            placeholder="ogrencino@subu.edu.tr"
-            required
-          />
+          <Label htmlFor="email">Okul e-postası</Label>
+          <SchoolEmailInput defaultValue={state?.email} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="password">Şifre</Label>

@@ -6,6 +6,7 @@ import { MailCheck, UserPlus } from "lucide-react";
 import { signUp, type FormState } from "@/app/auth/actions";
 import { FormMessage, SubmitButton } from "@/components/form-bits";
 import { Input, Label } from "@/components/ui/misc";
+import { SchoolEmailInput } from "@/components/school-email-input";
 
 export function SignupForm() {
   const [state, action] = useFormState<FormState, FormData>(signUp, null);
@@ -34,7 +35,8 @@ export function SignupForm() {
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="email">Okul e-posta adresi</Label>
-        <Input id="email" name="email" type="email" autoComplete="email" placeholder="ogrencino@subu.edu.tr" required />
+        <SchoolEmailInput />
+        <p className="text-xs text-slate-500">Sadece öğrenci numaranı yaz; doğrulama bağlantısı okul e-postana gelir.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
