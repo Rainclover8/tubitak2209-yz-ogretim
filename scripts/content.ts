@@ -52,20 +52,50 @@ LMS hesabın da BYS'den gelir. Ders kaydın onaylanınca derslerin 24 saat için
         ],
       },
       {
-        title: "Menüyü tanı",
-        text: "Sol menüden ders programına, notlarına, ders kaydına ve belgelerine ulaşırsın. İşin bitince çıkış yap.",
-        image: "/modules/bys/03-menu.png",
+        title: "BYS ana ekranı",
+        text: "Giriş yapınca önce bu ekran açılır. Notların, ders kaydın ve belgelerin için \"Öğrenci Bilgi Sistemi\"ne tıkla. İşin bitince sol üstteki çıkış simgesine bas.",
+        image: "/modules/bys/03-portal.png",
         hotspots: [
-          { x: 0.9, y: 59.5, w: 19, h: 4.3, label: "Ders Programı", sim: "bys-ders-programi" },
-          { x: 0.9, y: 74.1, w: 19, h: 4.3, label: "Not Dökümü", sim: "bys-not" },
-          { x: 0.9, y: 83.9, w: 19, h: 4.3, label: "Derse Yazılma", sim: "bys-ders-kaydi" },
-          { x: 0.9, y: 88.8, w: 19, h: 4.3, label: "Belge İşlemi", sim: "bys-belge" },
-          { x: 13.2, y: 26.5, w: 5, h: 4.9, label: "Çıkış", sim: "bys-cikis" },
+          { x: 14.8, y: 12.1, w: 3.9, h: 12.7, label: "Çıkış", sim: "bys-cikis" },
+          { x: 24.8, y: 43.9, w: 17.2, h: 10.6, label: "Öğrenci Bilgi Sistemi", sim: "bys-anasayfa" },
+          { x: 24.8, y: 57.0, w: 18.6, h: 10.6, label: "Ders Programı Sistemi", sim: "bys-ders-programi" },
         ],
       },
       {
-        title: "Duyuruları takip et",
-        text: "Ana sayfada hocaların duyuruları görünür (ör. sınav yeri ve saati). Sık sık kontrol et.",
+        title: "Öğrenci Bilgi Sistemi menüsü",
+        text: "Sol menüde her şey sırayla durur: Ders Programı, Sınav Programı, Seçilen Dersler, Not Dökümü, Derse Yazılma ve en altta Belge İşlemi.",
+        image: "/modules/bys/04-menu.png",
+        hotspots: [
+          { x: 21.5, y: 28.8, w: 5.7, h: 4.1, label: "Çıkış", sim: "bys-cikis" },
+          { x: 1.2, y: 62.9, w: 28.6, h: 4.6, label: "Ders Programı", sim: "bys-ders-programi" },
+          { x: 1.2, y: 68.1, w: 28.6, h: 4.6, label: "Sınav Programı", sim: "bys-sinav" },
+          { x: 1.2, y: 73.2, w: 28.6, h: 4.6, label: "Seçilen Dersler", sim: "bys-secilen" },
+          { x: 1.2, y: 78.3, w: 28.6, h: 4.6, label: "Not Dökümü", sim: "bys-not" },
+          { x: 1.2, y: 88.5, w: 28.6, h: 4.6, label: "Derse Yazılma", sim: "bys-ders-kaydi" },
+        ],
+      },
+      {
+        title: "Ders programına bak",
+        text: "Hangi gün, hangi saatte dersin olduğunu buradan görürsün. Oklarla haftalar arasında geç; \"Hafta\" düğmesi tablo görünümü verir.",
+        image: "/modules/bys/05-ders-programi.png",
+        hotspots: [{ x: 2.9, y: 14.1, w: 63.5, h: 83.9, label: "Ders programını dene", sim: "bys-ders-programi" }],
+      },
+      {
+        title: "Notlarını gör",
+        text: "Not Dökümü'nde her dersin puanı ve harf notu, en altta da dönem (DNO) ve genel (GNO) not ortalaman yazar.",
+        image: "/modules/bys/06-not-dokumu.png",
+        hotspots: [{ x: 2.9, y: 4.5, w: 62.6, h: 76.1, label: "Not dökümünü dene", sim: "bys-not" }],
+      },
+      {
+        title: "Öğrenci belgesi al",
+        text: "Belge İşlemi'nde belge türünü ve dilini seç, \"Belge Talebi Gönder\"e bas. Onaylanınca listede büyüteç çıkar; ona tıklayıp belgeyi aç ve indir.",
+        image: "/modules/bys/07-belge.png",
+        hotspots: [
+          { x: 19.3, y: 5.7, w: 45.5, h: 8.6, label: "Belge türü", sim: "bys-belge" },
+          { x: 19.3, y: 18.2, w: 45.5, h: 8.6, label: "Dil", sim: "bys-belge" },
+          { x: 52.5, y: 33.5, w: 12.9, h: 9.0, label: "Belge Talebi Gönder", sim: "bys-belge" },
+          { x: 59.1, y: 64.7, w: 3.3, h: 23.1, label: "Belgeyi aç", sim: "bys-belge" },
+        ],
       },
     ],
     questions: [
@@ -128,28 +158,44 @@ Sorun yaşarsan: uzem@subu.edu.tr adresine öğrenci numaranı ve sorunu yazarak
 3. Yükledikten sonra teslim onayını kontrol et.`,
     steps: [
       {
-        title: "lms.subu.edu.tr adresine git",
-        text: "Tarayıcıya lms.subu.edu.tr yaz. Sakarya Uygulamalı Bilimler Üniversitesi Uzaktan Eğitim Platformu giriş sayfası açılır.",
+        title: "LMS'ye giriş yap",
+        text: "lms.subu.edu.tr adresine git. Kullanıcı Adı: öğrenci numaran. Parola: ilk girişte T.C. kimlik numaran. İstersen kırmızı \"e-Devlet ile Giriş Yap\" düğmesini kullan.",
+        image: "/modules/lms/01-giris.png",
+        hotspots: [
+          { x: 37.5, y: 15.7, w: 30.6, h: 9.6, label: "Kullanıcı Adı", sim: "lms-giris" },
+          { x: 37.5, y: 31.9, w: 30.6, h: 9.6, label: "Parola", sim: "lms-giris" },
+          { x: 60.0, y: 54.6, w: 8.2, h: 10.0, label: "Giriş Yap", sim: "lms-giris" },
+          { x: 37.5, y: 71.1, w: 9.1, h: 6.0, label: "Parolamı Unuttum", sim: "lms-sifre" },
+        ],
       },
       {
-        title: "Giriş yap",
-        text: "Kullanıcı Adı: öğrenci numaran. Parola: BYS şifren (ilk girişte T.C. kimlik numaran). İstersen \"e-Devlet ile Giriş Yap\" düğmesini kullanabilirsin.",
+        title: "Ana sayfayı tanı",
+        text: "Eğitimlerim'de bu dönemki derslerin, Sınav Yerleri'nde sınavının binası, salonu ve sıra numaran, sağda da duyurular yer alır.",
+        image: "/modules/lms/02-anasayfa.png",
+        hotspots: [
+          { x: 5.7, y: 21.1, w: 43.4, h: 46.4, label: "Eğitimlerim", sim: "lms-anasayfa" },
+          { x: 50.5, y: 51.8, w: 21.1, h: 44.3, label: "Duyurular", sim: "lms-anasayfa" },
+          { x: 5.7, y: 72.2, w: 43.4, h: 25.6, label: "Sınav Yerleri", sim: "lms-sinav-yeri" },
+        ],
       },
       {
-        title: "Derslerini bul",
-        text: "Ana sayfada bu dönem kayıtlı olduğun dersler listelenir. Bir derse tıklayarak içeriğine gir.",
+        title: "Ders sayfası",
+        text: "Bir derse tıklayınca haftalara ayrılmış içerik açılır: sanal sınıf (canlı ders), ders notu (PDF) ve ders videosu. Sağda devam durumun ve kısa sınavlar görünür.",
+        image: "/modules/lms/03-ders.png",
+        hotspots: [
+          { x: 0.4, y: 27.7, w: 40.1, h: 6.7, label: "Sanal sınıf", sim: "lms-sanal-sinif" },
+          { x: 0.4, y: 34.6, w: 40.1, h: 4.7, label: "Ders notu (PDF)", sim: "lms-ders" },
+          { x: 0.4, y: 59.8, w: 40.1, h: 6.6, label: "Ders videosu", sim: "lms-ders" },
+          { x: 42.0, y: 35.6, w: 28.3, h: 13.7, label: "Devam durumu", sim: "lms-ders" },
+        ],
       },
       {
-        title: "Ders içeriği ve duyurular",
-        text: "Ders sayfasında haftalık materyalleri, videoları ve öğretim elemanının duyurularını görürsün.",
+        title: "Canlı derse katıl",
+        text: "Sanal sınıfa ders saatinde katılırsan devamın sayılır. Katılmazsan satırda \"Katılmadınız\" yazar; kaçırdığın dersin videosunu sonra izleyebilirsin.",
       },
       {
-        title: "Ödev yükle",
-        text: "Ödev alanını aç, dosyanı seç ve yükle. Son teslim tarihine dikkat et.",
-      },
-      {
-        title: "Teslimi kontrol et",
-        text: "Yükledikten sonra dosyanın listede göründüğünü ve teslim durumunun güncellendiğini kontrol et. Gerekirse dosyayı açıp doğru dosya olduğundan emin ol.",
+        title: "Ödevi yükle ve kontrol et",
+        text: "Ödev alanını aç, dosyanı seç ve yükle. Yükledikten sonra dosyanın listede göründüğünü kontrol et. Son teslim saatini bekleme; yükleme sırasında sorun çıkabilir.",
       },
     ],
     questions: [
@@ -209,6 +255,11 @@ Güvenlik: İçinde kişisel bilgi olan belgeleri tanımadığın "çevrimiçi d
       {
         title: "Google Dokümanlar / E-Tablolar ile",
         text: "Dosya → İndir → PDF Belgesi (.pdf). Word formatında isteniyorsa: Dosya → İndir → Microsoft Word (.docx).",
+      },
+      {
+        title: "İnternetten ücretsiz dönüştür (iLovePDF)",
+        text: "Bilgisayarında Word yoksa ilovepdf.com/tr adresine gir, \"Word'den PDF'e\" aracını aç, \"WORD dosyasını seç\"e bas. Dönüşünce \"PDF'i indir\"e tıkla. Excel, PowerPoint ve JPG için de \"PDF'e Dönüştür\" menüsünü kullan. Kimlik gibi kişisel bilgi içeren belgeleri internet sitelerine yükleme.",
+        image: "/modules/odev-belgeleri/04-ilovepdf.png",
       },
       {
         title: "Telefonda PDF yapma",
@@ -280,6 +331,16 @@ Güvenlik: İçinde senin veya arkadaşlarının yüzü ve sesi olan kayıtları
       {
         title: "MOV videoyu MP4'e çevir (HandBrake)",
         text: "HandBrake'i aç → videoyu sürükle → Ön Ayar (Preset): \"Fast 1080p30\" (daha küçük dosya için \"Fast 720p30\") → Biçim: MP4 → Başlat (Start Encode).",
+      },
+      {
+        title: "İnternetten ücretsiz dönüştür (CloudConvert)",
+        text: "Program kuramıyorsan cloudconvert.com/mov-to-mp4 adresine gir, üstteki kutulardan biçimleri seç (MOV → MP4), \"Select File\" ile dosyanı yükle, \"Convert\"e bas ve bitince \"Download\" ile indir.",
+        image: "/modules/odev-medya/04-cloudconvert-mp4.png",
+      },
+      {
+        title: "Videodan sadece sesi al (MP4 → MP3)",
+        text: "Hoca ses kaydı istiyorsa cloudconvert.com/mp4-to-mp3 adresinde aynı adımları uygula. Ücretsiz sürümde günlük dönüştürme sınırı vardır; büyük dosyalar için HandBrake veya VLC daha uygundur.",
+        image: "/modules/odev-medya/05-cloudconvert-mp3.png",
       },
       {
         title: "VLC ile dönüştür",

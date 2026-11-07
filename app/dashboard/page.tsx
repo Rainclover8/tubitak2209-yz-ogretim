@@ -78,7 +78,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
           <h2 className="mb-3 text-lg font-bold text-slate-900">Modüller</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {modules.map((m, i) => (
-              <ModuleCard key={m.id} module={m} index={i + 1} />
+              <div key={m.id} className="animate-fade-up" style={{ animationDelay: `${i * 60}ms` }}>
+                <ModuleCard module={m} index={i + 1} />
+              </div>
             ))}
           </div>
         </section>
