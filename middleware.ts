@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { AUTH_COOKIE_OPTIONS } from "@/lib/supabase/cookie-options";
 
-const PROTECTED = ["/dashboard", "/pretest", "/posttest", "/module", "/prompt-exercise", "/teacher", "/reset-password", "/sim"];
+const PROTECTED = ["/dashboard", "/pretest", "/posttest", "/module", "/prompt-exercise", "/teacher", "/reset-password", "/sim", "/certificate"];
 
 /**
  * Her istekte Supabase oturumunu yeniler ve giriş gerektiren sayfaları korur.

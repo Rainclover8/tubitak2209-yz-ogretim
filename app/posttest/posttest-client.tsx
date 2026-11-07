@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Trophy, TrendingUp } from "lucide-react";
+import { ArrowRight, Award, Trophy } from "lucide-react";
+import { Confetti } from "@/components/confetti";
 import { TestRunner, type PublicTestQuestion } from "@/components/test-runner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -67,11 +68,14 @@ function ResultView({ r }: { r: Comparison }) {
   const max = r.total;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl animate-fade-up space-y-5">
+      <Confetti />
       <Card className="overflow-hidden">
         <div className="bg-gradient-to-br from-emerald-500 to-primary px-6 py-8 text-center text-white">
-          <TrendingUp className="mx-auto mb-2 h-10 w-10" aria-hidden />
+          <Award className="mx-auto mb-2 h-12 w-12 animate-float text-amber-300" aria-hidden />
+          <p className="mb-1 text-sm font-bold uppercase tracking-widest text-white/80">Tebrikler, programı tamamladın!</p>
           <p className="text-2xl font-extrabold sm:text-3xl">{message}</p>
+          <p className="mt-1 text-white/90">Son test puanın: <b>{r.posttestScore}/{r.total}</b></p>
           {improved && <p className="mt-2 text-lg text-white/90">+{r.gain} doğru · %{r.gainPercent} gelişim</p>}
         </div>
         <CardContent className="space-y-6 pt-6">
@@ -133,9 +137,14 @@ function ResultView({ r }: { r: Comparison }) {
             </div>
           )}
 
-          <Link href="/dashboard" className={`${buttonVariants({ size: "lg" })} w-full`}>
-            Panele dön
-          </Link>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Link href="/certificate" className={`${buttonVariants({ size: "lg", variant: "success" })} w-full`}>
+              <Award /> Başarı belgemi al (PDF)
+            </Link>
+            <Link href="/dashboard" className={`${buttonVariants({ size: "lg", variant: "outline" })} w-full`}>
+              Panele dön
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </div>

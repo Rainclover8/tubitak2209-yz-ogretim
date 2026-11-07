@@ -7,6 +7,19 @@ import { Alert, Progress } from "@/components/ui/misc";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { getStudentStats, getSummary } from "@/lib/stats";
+import { db } from "@/lib/supabase/admin";
+import { TeacherAdmin, type TeacherRow } from "./teacher-admin";
+
+/** Öğretmen listesi: yetki listesindeki e-postalar + rolü öğretmen olan hesaplar. */
+async function getTeacherRows(): Promise<TeacherRow[]> {
+  const [{ data: listed }, { data: teachers }] = await Promise.all([
+    db().from("teacher_emails").select("email"),
+    db().from("profiles").select("email").eq("role", "teacher"),
+  ]);
+  const registered = new Set((teachers ?? []).map((t: { email: string }) => t.email.toLowerCase()));
+  const emails = new Set([...(listed ?? []).map((t: { email: string }) => t.email), ...registered]);
+  return [...emails].sort().map((email) => ({ email, registered: registered.has(email), isTeacher: true }));
+}
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +27,7 @@ const fmt = (n: number | null, digits = 1) => (n == null ? "—" : n.toLocaleStr
 
 export default async function TeacherPage({ searchParams }: { searchParams: { sifre?: string } }) {
   const user = await requireUser("teacher");
-  const stats = await getStudentStats();
+  const [stats, teacherRows] = await Promise.all([getStudentStats(), getTeacherRows()]);
   const s = getSummary(stats);
 
   return (
@@ -132,6 +145,8 @@ export default async function TeacherPage({ searchParams }: { searchParams: { si
             )}
           </CardContent>
         </Card>
+        <TeacherAdmin rows={teacherRows} me={user.email.toLowerCase()} />
+
         <p className="text-xs text-slate-500">
           Gelişim yüzdesi, her iki testi de tamamlayan öğrencilerin ortalamaları üzerinden hesaplanır: (ort. son − ort. ön) / ort. ön × 100.
         </p>

@@ -28,6 +28,10 @@ export function LoginForm() {
         </SubmitButton>
       </form>
 
+      <p className="text-center text-xs text-slate-500">
+        Öğretmenler de bu sayfadan giriş yapar; hesabınız öğretmen olarak tanımlıysa öğretmen paneli açılır.
+      </p>
+
       {state?.needsConfirmation && state.email && (
         <form action={resendAction} className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
           <input type="hidden" name="email" value={state.email} />

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2, ClipboardList, Lock, MessageSquareText, PlayCircle, Trophy } from "lucide-react";
+import { Award, CheckCircle2, ClipboardList, Lock, MessageSquareText, PlayCircle, Trophy } from "lucide-react";
 import { PageShell } from "@/components/app-header";
 import { LevelBadge } from "@/components/level-badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, Badge, Progress } from "@/components/ui/misc";
 import { requireUser } from "@/lib/auth";
 import { getModulesForStudent, getPosttest, getPretest, type ModuleWithStatus } from "@/lib/learning";
+import { POSTTEST } from "@/lib/tests";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -112,7 +113,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
               <CardTitle>Son Test</CardTitle>
               <CardDescription>
                 {posttest
-                  ? `Son testi tamamladın: ${posttest.score}/15 (ön test: ${pretest?.score ?? "-"}/15)`
+                  ? `Son testi tamamladın: ${posttest.score}/${POSTTEST.length} (ön test: ${pretest?.score ?? "-"}/${POSTTEST.length})`
                   : allDone
                     ? "Tüm modülleri tamamladın! Gelişimini görmek için son testi çöz."
                     : "Tüm modüller tamamlandığında açılır."}
@@ -120,9 +121,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
             </CardHeader>
             <CardContent>
               {allDone ? (
-                <Link href="/posttest" className={buttonVariants({ variant: "success" })}>
-                  {posttest ? "Sonuçlarımı Gör" : "Son Teste Başla"}
-                </Link>
+                <div className="flex flex-wrap gap-2">
+                  <Link href="/posttest" className={buttonVariants({ variant: "success" })}>
+                    {posttest ? "Sonuçlarımı Gör" : "Son Teste Başla"}
+                  </Link>
+                  {posttest && (
+                    <Link href="/certificate" className={buttonVariants({ variant: "outline" })}>
+                      <Award /> Başarı Belgem
+                    </Link>
+                  )}
+                </div>
               ) : (
                 <span className={cn(buttonVariants({ variant: "outline" }), "cursor-not-allowed opacity-50")}>
                   <Lock /> Kilitli
