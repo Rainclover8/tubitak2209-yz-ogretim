@@ -6,6 +6,11 @@ const nextConfig = (phase) => ({
   // birbirinin dosyalarını bozmasınlar ("Cannot find module './276.js'" hatası).
   distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
   poweredByHeader: false,
+  // Site, mobil ağlarda vercel.app engeline karşı Netlify vekili üzerinden de açılır;
+  // form (server action) isteklerinin oradan gelmesine izin ver.
+  experimental: {
+    serverActions: { allowedOrigins: ["*.netlify.app"] },
+  },
   async headers() {
     return [
       {
