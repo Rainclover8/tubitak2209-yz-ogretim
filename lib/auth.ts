@@ -24,13 +24,16 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   return { id: profile.id, name: profile.full_name, email: profile.email, role: profile.role };
 });
 
-export const homeFor = (role: Role) => (role === "teacher" ? "/teacher" : "/dashboard");
+export const homeFor = (role: Role) => (role === "student" ? "/dashboard" : "/teacher");
+
+/** Admin her rolün sayfasına erişebilir (öğrenci ekranlarını deneyebilir, öğretmen panelini görür). */
+const allowed = (user: SessionUser, role?: Role) => !role || user.role === role || user.role === "admin";
 
 /** Sunucu bileşenlerinde: giriş ve rol kontrolü, aksi halde yönlendirme. */
 export async function requireUser(role?: Role): Promise<SessionUser> {
   const user = await getSessionUser();
   if (!user) redirect("/login");
-  if (role && user.role !== role) redirect(homeFor(user.role));
+  if (!allowed(user, role)) redirect(homeFor(user.role));
   return user;
 }
 
@@ -38,6 +41,6 @@ export async function requireUser(role?: Role): Promise<SessionUser> {
 export async function apiUser(role?: Role): Promise<SessionUser | null> {
   const user = await getSessionUser();
   if (!user) return null;
-  if (role && user.role !== role) return null;
+  if (!allowed(user, role)) return null;
   return user;
 }

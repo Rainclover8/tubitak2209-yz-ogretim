@@ -13,8 +13,8 @@ const normalize = (raw: string) => {
 
 /** Öğretmen yetkisi ver: e-postayı listeye ekler; hesabı varsa rolünü hemen öğretmen yapar. Yalnızca öğretmenler çağırabilir. */
 export async function addTeacher(_prev: TeacherFormState, form: FormData): Promise<TeacherFormState> {
-  const me = await apiUser("teacher");
-  if (!me) return { error: "Bu işlem için öğretmen olarak giriş yapmalısınız." };
+  const me = await apiUser("admin");
+  if (!me) return { error: "Öğretmen yetkilerini yalnızca admin yönetebilir." };
   const email = normalize(String(form.get("email") ?? ""));
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Geçerli bir e-posta adresi yazın." };
 
@@ -25,7 +25,7 @@ export async function addTeacher(_prev: TeacherFormState, form: FormData): Promi
 
   const { error } = await db().from("teacher_emails").upsert({ email, added_by: me.id }, { onConflict: "email" });
   if (error) return { error: "Kaydedilemedi. (Veritabanında teacher_emails tablosu var mı?)" };
-  const { data: updated } = await db().from("profiles").update({ role: "teacher" }).eq("email", email).select("id");
+  const { data: updated } = await db().from("profiles").update({ role: "teacher" }).eq("email", email).eq("role", "student").select("id");
   revalidatePath("/teacher");
   return {
     success: updated?.length
@@ -34,15 +34,13 @@ export async function addTeacher(_prev: TeacherFormState, form: FormData): Promi
   };
 }
 
-/** Öğretmen yetkisini kaldır (kendi yetkisini kaldıramaz; son öğretmen kaldırılamaz). */
+/** Öğretmen yetkisini kaldır (yalnızca admin; admin hesapları buradan değiştirilemez). */
 export async function removeTeacher(form: FormData): Promise<void> {
-  const me = await apiUser("teacher");
+  const me = await apiUser("admin");
   if (!me) return;
   const email = String(form.get("email") ?? "").toLowerCase();
   if (!email || email === me.email.toLowerCase()) return;
-  const { count } = await db().from("profiles").select("id", { count: "exact", head: true }).eq("role", "teacher");
-  if ((count ?? 0) <= 1) return;
   await db().from("teacher_emails").delete().eq("email", email);
-  await db().from("profiles").update({ role: "student" }).eq("email", email);
+  await db().from("profiles").update({ role: "student" }).eq("email", email).eq("role", "teacher");
   revalidatePath("/teacher");
 }

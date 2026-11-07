@@ -12,13 +12,15 @@ import { TeacherAdmin, type TeacherRow } from "./teacher-admin";
 
 /** Öğretmen listesi: yetki listesindeki e-postalar + rolü öğretmen olan hesaplar. */
 async function getTeacherRows(): Promise<TeacherRow[]> {
-  const [{ data: listed }, { data: teachers }] = await Promise.all([
+  const [{ data: listed }, { data: staff }] = await Promise.all([
     db().from("teacher_emails").select("email"),
-    db().from("profiles").select("email").eq("role", "teacher"),
+    db().from("profiles").select("email, role").in("role", ["teacher", "admin"]),
   ]);
-  const registered = new Set((teachers ?? []).map((t: { email: string }) => t.email.toLowerCase()));
-  const emails = new Set([...(listed ?? []).map((t: { email: string }) => t.email), ...registered]);
-  return [...emails].sort().map((email) => ({ email, registered: registered.has(email), isTeacher: true }));
+  const roles = new Map((staff ?? []).map((t: { email: string; role: string }) => [t.email.toLowerCase(), t.role]));
+  const emails = new Set([...(listed ?? []).map((t: { email: string }) => t.email), ...roles.keys()]);
+  return [...emails]
+    .sort()
+    .map((email) => ({ email, registered: roles.has(email), admin: roles.get(email) === "admin" }));
 }
 
 export const dynamic = "force-dynamic";
@@ -27,6 +29,7 @@ const fmt = (n: number | null, digits = 1) => (n == null ? "—" : n.toLocaleStr
 
 export default async function TeacherPage({ searchParams }: { searchParams: { sifre?: string } }) {
   const user = await requireUser("teacher");
+  const isAdmin = user.role === "admin";
   const [stats, teacherRows] = await Promise.all([getStudentStats(), getTeacherRows()]);
   const s = getSummary(stats);
 
@@ -145,7 +148,7 @@ export default async function TeacherPage({ searchParams }: { searchParams: { si
             )}
           </CardContent>
         </Card>
-        <TeacherAdmin rows={teacherRows} me={user.email.toLowerCase()} />
+        {isAdmin && <TeacherAdmin rows={teacherRows} me={user.email.toLowerCase()} />}
 
         <p className="text-xs text-slate-500">
           Gelişim yüzdesi, her iki testi de tamamlayan öğrencilerin ortalamaları üzerinden hesaplanır: (ort. son − ort. ön) / ort. ön × 100.

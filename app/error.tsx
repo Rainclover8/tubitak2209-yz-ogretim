@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { SUPPORT_EMAIL } from "@/components/brand";
+import { SupportEmail } from "@/components/support-email";
 
 /** Beklenmeyen sunucu/sayfa hatalarında gösterilen Türkçe ekran. */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -16,9 +16,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
           Sayfa yüklenirken bir hata oluştu. Lütfen tekrar deneyin; sorun devam ederse aşağıdaki adrese yazın.
         </p>
         {error.digest && <p className="text-xs text-slate-400">Hata kodu: {error.digest}</p>}
-        <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Hata bildirimi " + (error.digest ?? ""))}`} className="block text-sm font-semibold text-primary hover:underline">
-          {SUPPORT_EMAIL}
-        </a>
+        <SupportEmail subject={`Hata bildirimi ${error.digest ?? ""}`} />
         <div className="flex justify-center gap-2">
           <Button onClick={reset}>
             <RotateCcw /> Tekrar dene

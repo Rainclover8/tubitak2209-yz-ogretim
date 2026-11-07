@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Compass, Home, Mail } from "lucide-react";
+import { Compass, Home } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { SUPPORT_EMAIL, SubuLogo } from "@/components/brand";
+import { SubuLogo } from "@/components/brand";
+import { SupportEmail } from "@/components/support-email";
 
 export default function NotFound() {
   return (
@@ -23,11 +24,11 @@ export default function NotFound() {
           <Link href="/" className={buttonVariants()}>
             <Home /> Ana sayfaya dön
           </Link>
-          <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Kırık bağlantı bildirimi")}`} className={buttonVariants({ variant: "outline" })}>
-            <Mail /> Sorunu bildir
-          </a>
+          <span className={buttonVariants({ variant: "outline" })}>
+            <SupportEmail subject="Kırık bağlantı bildirimi" label="Sorunu bildir" className="text-slate-700 hover:no-underline" />
+          </span>
         </div>
-        <p className="text-xs text-slate-400">Destek: {SUPPORT_EMAIL}</p>
+        
       </div>
     </div>
   );

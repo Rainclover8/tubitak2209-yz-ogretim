@@ -1,7 +1,7 @@
 import type { Level } from "./levels";
 export type { Level };
 
-export type Role = "student" | "teacher";
+export type Role = "student" | "teacher" | "admin";
 
 export type Profile = {
   id: string;

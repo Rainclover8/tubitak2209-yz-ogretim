@@ -7,7 +7,7 @@ import { SubmitButton } from "@/components/form-bits";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, Badge } from "@/components/ui/misc";
 
-export type TeacherRow = { email: string; registered: boolean; isTeacher: boolean };
+export type TeacherRow = { email: string; registered: boolean; admin: boolean };
 
 export function TeacherAdmin({ rows, me }: { rows: TeacherRow[]; me: string }) {
   const [state, action] = useFormState<TeacherFormState, FormData>(addTeacher, null);
@@ -15,11 +15,12 @@ export function TeacherAdmin({ rows, me }: { rows: TeacherRow[]; me: string }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-primary" /> Öğretmen yetkileri
+          <ShieldCheck className="h-5 w-5 text-primary" /> Öğretmen yetkileri <Badge className="bg-amber-100 text-amber-800">Admin</Badge>
         </CardTitle>
         <CardDescription>
-          Öğretmenler de aynı giriş sayfasını kullanır; sistem hesabın rolüne bakıp öğretmenleri bu panele yönlendirir.
-          Buraya eklediğiniz okul e-postası öğretmen olur (kayıtlıysa hemen, değilse kayıt olduğunda).
+          Sistem rolü e-postadan otomatik anlar: <b>numara@subu.edu.tr</b> öğrenci, <b>isim@subu.edu.tr</b> (personel adresi)
+          öğretmen olarak kaydolur. Başka bir adresi öğretmen yapmak için buraya ekleyin (kayıtlıysa hemen, değilse kayıt
+          olduğunda geçerli olur). Yanlış tanınan bir hesabın yetkisini buradan kaldırabilirsiniz.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -42,8 +43,14 @@ export function TeacherAdmin({ rows, me }: { rows: TeacherRow[]; me: string }) {
             <li key={r.email} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
               <span className="min-w-0 truncate font-semibold">{r.email}</span>
               <span className="flex shrink-0 items-center gap-2">
-                {r.registered ? <Badge className="bg-emerald-100 text-emerald-800">Kayıtlı</Badge> : <Badge>Kayıt bekleniyor</Badge>}
-                {r.email !== me && (
+                {r.admin ? (
+                  <Badge className="bg-amber-100 text-amber-800">Admin</Badge>
+                ) : r.registered ? (
+                  <Badge className="bg-emerald-100 text-emerald-800">Öğretmen</Badge>
+                ) : (
+                  <Badge>Kayıt bekleniyor</Badge>
+                )}
+                {r.email !== me && !r.admin && (
                   <form action={removeTeacher}>
                     <input type="hidden" name="email" value={r.email} />
                     <button className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600" title="Yetkiyi kaldır" aria-label={`${r.email} yetkisini kaldır`}>

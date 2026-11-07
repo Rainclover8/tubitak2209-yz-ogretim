@@ -5,7 +5,7 @@ import { LogoutButton } from "./logout-button";
 import { SiteFooter, SubuLogo } from "./brand";
 
 export function AppHeader({ user }: { user: SessionUser }) {
-  const home = user.role === "teacher" ? "/teacher" : "/dashboard";
+  const home = user.role === "student" ? "/dashboard" : "/teacher";
   return (
     <header className="sticky top-0 z-30 border-b border-primary-900/20 bg-primary text-white shadow">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
@@ -20,7 +20,15 @@ export function AppHeader({ user }: { user: SessionUser }) {
         </Link>
 
         <nav className="flex items-center gap-1 sm:gap-3">
-          {user.role === "student" && (
+          {user.role === "admin" && (
+            <Link
+              href="/dashboard"
+              className="hidden rounded-md px-3 py-1.5 text-sm font-semibold text-primary-100 hover:bg-white/10 hover:text-white md:block"
+            >
+              Öğrenci görünümü
+            </Link>
+          )}
+          {user.role !== "teacher" && (
             <Link
               href="/prompt-exercise"
               className="hidden rounded-md px-3 py-1.5 text-sm font-semibold text-primary-100 hover:bg-white/10 hover:text-white md:block"
